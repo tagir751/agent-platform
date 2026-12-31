@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Визуальная инструкция TAGIR Workbench v2.0: как устроена программа, как выглядят шесть экранов и как проверить работу за две минуты.">
+  <title>TAGIR Workbench v2.0 — как устроена и работает программа</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --bg-2: #e7dfd1;
+      --paper: #fffaf3;
+      --ink: #1b1916;
+      --muted: #5c564d;
+      --line: #d8cebe;
+      --teal: #0e6a64;
+      --teal-2: #148f87;
+      --gold: #b56b12;
+      --added: #1d7a4a;
+      --added-bg: #e5f4ea;
+      --changed: #a15c0c;
+      --changed-bg: #f8ead4;
+      --same: #4d5966;
+      --same-bg: #e8edf1;
+      --warn: #8a4b12;
+      --warn-bg: #f8ead8;
+      --mock: #5b3d86;
+      --mock-bg: #efe7f8;
+      --shadow: 0 18px 40px rgba(48, 36, 18, 0.08);
+      --radius: 22px;
+      --max: 1180px;
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #12110f;
+      --bg-2: #1a1814;
+      --paper: #1c1a16;
+      --ink: #f4eee4;
+      --muted: #b7aea0;
+      --line: #3a342b;
+      --teal: #4ecdc4;
+      --teal-2: #7ee0d8;
+      --gold: #e0a24a;
+      --added: #6fd39a;
+      --added-bg: #173325;
+      --changed: #f0b15a;
+      --changed-bg: #3a2a14;
+      --same: #c5ced6;
+      --same-bg: #242a30;
+      --warn: #f0b15a;
+      --warn-bg: #3a2a14;
+      --mock: #d2b8f0;
+      --mock-bg: #2a2038;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 480px at 8% -8%, rgba(14, 106, 100, 0.14), transparent 55%),
+        radial-gradient(900px 380px at 100% 0%, rgba(181, 107, 18, 0.1), transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    a { color: var(--teal); }
+    img, svg { width: 100%; max-width: 100%; height: auto; display: block; }
+    .skip { position: absolute; left: -999px; top: 8px; }
+    .skip:focus { left: 12px; background: var(--paper); padding: 8px 12px; z-index: 20; }
+    .wrap { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--teal), #084844);
+      color: #f7f3ea;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    html[data-theme="dark"] .mark { color: #10201e; }
+    .brand strong { display: block; font-size: 15px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; }
+    nav.jump {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    nav.jump a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 999px;
+    }
+    nav.jump a:hover { background: var(--bg-2); color: var(--ink); }
+    .theme-btn, .tab, .filter, .screen-tab {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+    }
+    .theme-btn { border-radius: 999px; padding: 8px 12px; white-space: nowrap; }
+
+    main { padding: 28px 0 72px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    .hero-copy, .hero-side, .card, .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { padding: 32px; }
+    .eyebrow {
+      display: inline-flex;
+      color: var(--teal);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 12px; }
+    h1 { font-size: clamp(30px, 4.6vw, 48px); letter-spacing: -0.03em; }
+    h2 { font-size: clamp(24px, 3vw, 34px); }
+    h3 { font-size: 22px; }
+    .lead { font-size: 18px; color: var(--muted); margin: 0 0 18px; }
+    .quick-links, .badges, .tabs, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quick-links a, .badge {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .quick-links a {
+      background: var(--teal);
+      color: #f7f3ea;
+    }
+    html[data-theme="dark"] .quick-links a { color: #10201e; }
+    .quick-links a.secondary {
+      background: var(--bg-2);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .quick-links a.secondary {
+      background: #2a261f;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .badge { background: var(--bg-2); color: var(--ink); }
+    .hero-side { padding: 24px; display: grid; gap: 12px; }
+    .hero-side p { margin: 0; color: var(--muted); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .kpi { padding: 18px; }
+    .kpi .num {
+      font-family: var(--serif);
+      font-size: 30px;
+      letter-spacing: -0.03em;
+    }
+    .kpi .label { font-weight: 700; margin-top: 4px; }
+    .kpi .hint { color: var(--muted); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
+
+    section { margin: 42px 0; }
+    .section-head { margin-bottom: 18px; }
+    .section-head p { color: var(--muted); margin: 0; max-width: 780px; }
+    .panel { padding: 22px; }
+    .note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .tab, .filter, .screen-tab { border-radius: 999px; padding: 8px 14px; }
+    .tab[aria-selected="true"], .filter[aria-pressed="true"], .screen-tab[aria-selected="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #f7f3ea;
+    }
+    html[data-theme="dark"] .tab[aria-selected="true"],
+    html[data-theme="dark"] .filter[aria-pressed="true"],
+    html[data-theme="dark"] .screen-tab[aria-selected="true"] { color: #10201e; }
+
+    .flow-list, .guide-grid, .diff-list, .screen-copy { display: grid; gap: 12px; }
+    .flow-item, .guide-card, .diff-item, .caption-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: color-mix(in srgb, var(--paper) 88%, var(--bg-2));
+    }
+    .flow-item {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .step {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-2);
+      font-family: var(--serif);
+      font-size: 22px;
+    }
+    .flow-item.checkpoint .step { background: var(--warn-bg); color: var(--warn); }
+    .flow-item strong, .diff-item strong, .guide-card strong { display: block; margin-bottom: 6px; }
+    .flow-item p, .diff-item p, .guide-card p, .caption-card p { margin: 0; color: var(--muted); }
+    .guide-grid { grid-template-columns: repeat(3, 1fr); }
+    .guide-card code, .caption-card code, .flow-item code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: var(--bg-2);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .tour {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .mock-frame {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--bg-2);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.added { background: var(--added-bg); color: var(--added); }
+    .pill.changed { background: var(--changed-bg); color: var(--changed); }
+    .pill.unchanged { background: var(--same-bg); color: var(--same); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.mock { background: var(--mock-bg); color: var(--mock); }
+
+    .desktop-svg { display: block; }
+    .mobile-flow { display: none; gap: 10px; }
+    .flow-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--bg-2);
+    }
+    .flow-arrow { text-align: center; color: var(--teal); font-weight: 700; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .kpis, .tour, .guide-grid { grid-template-columns: 1fr; }
+      nav.jump { display: none; }
+      .desktop-svg { display: none; }
+      .mobile-flow { display: grid; }
+    }
+    @media (max-width: 640px) {
+      .hero-copy, .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top">
+        <div class="mark" aria-hidden="true">Т</div>
+        <div>
+          <strong>TAGIR Workbench v2.0</strong>
+          <span>Визуальная инструкция · как работает программа</span>
+        </div>
+      </a>
+      <nav class="jump" aria-label="Разделы страницы">
+        <a href="#flow">Как работает</a>
+        <a href="#screens">6 экранов</a>
+        <a href="#guide">Инструкция</a>
+        <a href="#diff">Что изменилось</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-pressed="false">Тёмная тема</button>
+    </div>
+  </header>
+
+  <main id="content" class="wrap">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow">Версия 2 · 31 декабря 2026</div>
+        <h1>TAGIR Workbench v2.0 — как устроена и работает программа</h1>
+        <p class="lead" id="heroLead"></p>
+        <div class="quick-links" id="quickLinks"></div>
+      </div>
+      <aside class="hero-side">
+        <h3>Что это за страница</h3>
+        <p>Это новая визуальная инструкция. Здесь показано, как программа принимает задачу, собирает нужные документы, даёт человеку проверить список и только потом запускает модель.</p>
+        <p>Старая карта системы сохранена отдельно как архив версии 1. Живая база знаний на этой странице не хранится.</p>
+      </aside>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Главные цифры версии 2"></section>
+
+    <section id="flow">
+      <div class="section-head">
+        <h2>Как работает программа шаг за шагом</h2>
+        <p>Семь шагов от обычной формулировки задачи до результата. Главная остановка — инспектор контекста: человек видит и правит список документов до запуска модели.</p>
+      </div>
+      <div class="panel">
+        <div class="desktop-svg" id="flowSvg"></div>
+        <div class="mobile-flow" id="flowMobile"></div>
+        <div class="flow-list" id="flowList" style="margin-top:16px"></div>
+        <p class="note">Без секретов программа честно работает в демонстрационном режиме: локальный снимок базы и учебный ответ вместо живой модели. Такой ответ всегда помечен как демо.</p>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="section-head">
+        <h2>Внешний вид: 6 экранов TAGIR Workbench</h2>
+        <p>Нажмите вкладку, чтобы увидеть макет экрана и короткую подпись: что на нём показано и что нажимать.</p>
+      </div>
+      <div class="tabs" id="screenTabs" role="tablist" aria-label="Экраны программы"></div>
+      <div class="panel">
+        <div class="tour">
+          <div class="mock-frame" id="screenMock"></div>
+          <div class="screen-copy" id="screenCopy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide">
+      <div class="section-head">
+        <h2>Инструкция: как проверить за 2 минуты</h2>
+        <p>Можно открыть программу сразу в браузере, запустить её у себя на компьютере или подключить живую базу и настоящую модель. Ключи при этом остаются только на сервере.</p>
+      </div>
+      <div class="guide-grid" id="guideGrid"></div>
+    </section>
+
+    <section id="diff">
+      <div class="section-head">
+        <h2>Что изменилось от v1 к v2</h2>
+        <p>Версия 1 показывала устройство базы знаний. Версия 2 показывает уже саму программу. Фильтр ниже оставляет только нужный тип изменений.</p>
+      </div>
+      <div class="filters" id="diffFilters" role="group" aria-label="Фильтр изменений">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter" type="button" data-filter="added" aria-pressed="false">Добавлено</button>
+        <button class="filter" type="button" data-filter="changed" aria-pressed="false">Изменено</button>
+        <button class="filter" type="button" data-filter="unchanged" aria-pressed="false">Осталось прежним</button>
+      </div>
+      <div class="diff-list" id="diffList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Страница собрана как один самостоятельный файл: без внешних библиотек, без чужих шрифтов и без секретов. Будущие цифры и подписи обновляются правкой блоков <code>WORKBENCH_V2_STATE</code> и <code>V2_CHANGES</code> внутри этого файла.
+    </div>
+  </footer>
+
+  <script>
+    const WORKBENCH_V2_STATE = {
+      title: "TAGIR Workbench v2.0 — как устроена и работает программа",
+      updatedLabel: "31 декабря 2026 · версия 2",
+      heroLead: "Рабочий стол методологической памяти TAGIR. Человек ставит задачу обычным языком, программа собирает короткий пакет документов, человек проверяет список, и только после этого запускается модель. Черновики сами не публикуются.",
+      links: [
+        { href: "/", label: "Открыть программу", primary: true },
+        { href: "/system-map-v1.html", label: "Архив версии 1", primary: false },
+        { href: "https://github.com/tagir751/agent-platform", label: "GitHub", primary: false }
+      ],
+      kpis: [
+        { value: "72 файла", label: "добавлено в этом цикле", hint: "рабочий стол, сборщик контекста, рецепты и проверки" },
+        { value: "6 экранов", label: "в интерфейсе", hint: "стол, база, задача, инспектор, результаты, настройки" },
+        { value: "4 рецепта", label: "все в статусе draft", hint: "черновики процедур, запуск только с режимом просмотра" },
+        { value: "12/12", label: "тестов пройдено", hint: "автоматические проверки на снимке и демо-режиме" }
+      ],
+      steps: [
+        {
+          n: 1,
+          title: "Задача обычным языком",
+          text: "Оператор пишет задачу по-русски, без специальных команд. Например: «Подготовь предложение для директора образовательного центра»."
+        },
+        {
+          n: 2,
+          title: "Выбор рецепта",
+          text: "Программа выбирает процедуру: edu_proposal, meeting_analysis, research или document_synthesis. Все четыре рецепта пока черновики."
+        },
+        {
+          n: 3,
+          title: "Context Builder 2.0",
+          text: "Сборщик контекста раскрывает знания в 4 этапа, идёт по графу из 305 связей и держит объём в пределах бюджета. Модели не отдают все документы сразу."
+        },
+        {
+          n: 4,
+          title: "Контрольная точка: Инспектор контекста",
+          text: "Человек видит список документов, причину выбора каждого и может включить или выключить документ. Модель ещё не запускалась.",
+          checkpoint: true
+        },
+        {
+          n: 5,
+          title: "Исполнитель-модель",
+          text: "После подтверждения запускается демо-ответ Mock или настоящая модель, если на сервере заданы настройки в файле .env."
+        },
+        {
+          n: 6,
+          title: "Output Validator",
+          text: "Автоматические проверки смотрят источники, версии документов и статусы доказательности. Выдуманные цифры пилота не проходят."
+        },
+        {
+          n: 7,
+          title: "Результат и исправление",
+          text: "Оператор видит текст, отчёт проверок и историю запусков. Кнопка «Предложить исправление» создаёт черновик, без автопубликации."
+        }
+      ],
+      screens: [
+        {
+          id: "desk",
+          tab: "1. Рабочий стол",
+          title: "Рабочий стол",
+          shown: "Четыре проекта, активная редакция v0.8 и последние запуски. Сверху сразу видно режим: живая база или локальный снимок, настоящая модель или демо.",
+          click: "Нажмите «Поставить задачу», чтобы начать новый запуск. Карточки проектов показывают, из каких контуров берётся память."
+        },
+        {
+          id: "knowledge",
+          tab: "2. База знаний",
+          title: "База знаний",
+          shown: "Документы разложены по трём уровням: ядро L1, методики L2, применения L3, плюс траектория автора. Есть поиск, карточки и чтение текста.",
+          click: "Выберите уровень, введите слово в поиск и откройте карточку документа, чтобы прочитать текст и увидеть связи."
+        },
+        {
+          id: "tasks",
+          tab: "3. Постановка задач",
+          title: "Постановка задач",
+          shown: "Поле для задачи на обычном русском, выбор рецепта или автомаршрут и переключатель preview_mode для черновиков.",
+          click: "Оставьте preview_mode включённым: все текущие рецепты — черновики. Затем нажмите «Собрать контекст»."
+        },
+        {
+          id: "inspector",
+          tab: "4. Инспектор контекста",
+          title: "Инспектор контекста",
+          shown: "Главная фишка программы. Видно, почему выбран каждый документ, какие переходы были по графу связей, какой объём занят и какие документы включены.",
+          click: "Снимите или поставьте галочки у документов, затем нажмите «Подтвердить и запустить». До этой кнопки модель не работает."
+        },
+        {
+          id: "runs",
+          tab: "5. Результаты",
+          title: "Результаты и история запусков",
+          shown: "Готовый текст, отчёт проверок Output Validator, источники и происхождение ответа. Если ответ демонстрационный, это написано прямо на экране.",
+          click: "Откройте запуск из истории. Если нужно поправить ответ, заполните поле и нажмите «Предложить исправление»."
+        },
+        {
+          id: "settings",
+          tab: "6. Настройки",
+          title: "Настройки",
+          shown: "Провайдер модели, статус подключений, режим знаний и параметры поиска. Секреты и строка базы в браузер не попадают.",
+          click: "Проверьте, задан ли ключ на сервере и доступна ли живая база. Если ключа нет, программа честно остаётся в демо-режиме."
+        }
+      ],
+      guide: [
+        {
+          title: "Онлайн прямо сейчас",
+          text: "Откройте главную страницу сайта. На Vercel программа работает в режиме Local Snapshot + MockProvider: это локальный снимок и демонстрационный ответ. Режим честно помечен как демо, а не как живая генерация модели."
+        },
+        {
+          title: "Локально на компьютере",
+          text: "В папке репозитория выполните npm install && cp .env.example .env && npm run dev и откройте http://localhost:3000. Без секретов получится тот же честный демонстрационный режим."
+        },
+        {
+          title: "Живая база и настоящая модель",
+          text: "Живую базу pavel-lab и реальную модель подключают только через файл .env на сервере: строка DATABASE_URL и ключ модели. Ключи нельзя класть в Git и нельзя отдавать в браузер."
+        }
+      ]
+    };
+
+    const V2_CHANGES = [
+      { kind: "added", title: "Веб-приложение TAGIR Workbench", text: "Появился рабочий стол из 6 экранов: стол, база знаний, постановка задач, инспектор контекста, результаты и настройки." },
+      { kind: "added", title: "Context Builder 2.0 с графом связей", text: "Контекст собирается в 4 этапа, с обходом 305 связей и ограничением объёма. Модели не отдают всю базу сразу." },
+      { kind: "added", title: "4 черновых рецепта", text: "Появились процедуры edu_proposal, meeting_analysis, research и document_synthesis. Все четыре пока в статусе draft." },
+      { kind: "added", title: "Output Validator", text: "После ответа программа автоматически проверяет источники, версии документов и статусы доказательности." },
+      { kind: "added", title: "Цикл улучшений", text: "Кнопка «Предложить исправление» создаёт черновик предложения. Автопубликации нет." },
+      { kind: "added", title: "12 автоматических тестов", text: "Проверки закрывают сквозные запуски, уровни знаний, защиту черновиков и цикл исправлений. Результат: 12/12 пройдено." },
+      { kind: "added", title: "Архитектурные документы и AGENTS.md", text: "Добавлены описания устройства программы, модели знаний, сборщика контекста и правила для людей и агентов." },
+      { kind: "changed", title: "Главный адрес Vercel", text: "Основной адрес теперь открывает рабочее приложение, а не только статическую карту." },
+      { kind: "changed", title: "Старая карта сохранена как версия 1", text: "Прежняя визуальная карта лежит по адресу /system-map-v1.html и помечена как архив." },
+      { kind: "changed", title: "Строгая защита draft / preview_mode", text: "Черновик рецепта или редакции нельзя запустить без явного режима просмотра preview_mode." },
+      { kind: "unchanged", title: "Живая база pavel-lab не тронута", text: "По-прежнему 4 проекта, 201 документ, 305 связей и опубликованная редакция v0.8 из 55 документов." },
+      { kind: "unchanged", title: "В Supabase HTML не хранится", text: "Визуальные страницы лежат только в открытом репозитории и на сайте. Закрытая база их не содержит." },
+      { kind: "unchanged", title: "Секреты не попадают в GitHub", text: "Ключи, дампы базы и чужие имена в открытый репозиторий не кладутся." },
+      { kind: "unchanged", title: "Черновики не публикуются автоматически", text: "Ни рецепт, ни редакция, ни исправление не становятся опубликованными без решения человека." }
+    ];
+
+    const KIND_LABEL = { added: "Добавлено", changed: "Изменено", unchanged: "Осталось прежним" };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderHero() {
+      document.getElementById("heroLead").textContent = WORKBENCH_V2_STATE.heroLead;
+      document.getElementById("quickLinks").innerHTML = WORKBENCH_V2_STATE.links.map((link) => {
+        const cls = link.primary ? "" : "secondary";
+        const extra = link.href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `<a class="${cls}" href="${link.href}"${extra}>${link.label}</a>`;
+      }).join("");
+      document.getElementById("kpis").innerHTML = WORKBENCH_V2_STATE.kpis.map((item) => `
+        <article class="card kpi">
+          <div class="num">${item.value}</div>
+          <div class="label">${item.label}</div>
+          <div class="hint">${item.hint}</div>
+        </article>
+      `).join("");
+    }
+
+    function flowSvg() {
+      const ink = cssVar("--ink");
+      const muted = cssVar("--muted");
+      const paper = cssVar("--paper");
+      const line = cssVar("--line");
+      const teal = cssVar("--teal");
+      const warn = cssVar("--warn");
+      const warnBg = cssVar("--warn-bg");
+      const bg2 = cssVar("--bg-2");
+      const steps = WORKBENCH_V2_STATE.steps;
+      const shortText = {
+        1: "Обычная русская формулировка, без специальных команд.",
+        2: "edu_proposal, meeting_analysis, research или document_synthesis.",
+        3: "4 этапа раскрытия, граф из 305 связей и бюджет объёма.",
+        4: "Человек видит и правит список документов ДО запуска модели.",
+        5: "Демо Mock или настоящая модель через настройки .env.",
+        6: "Проверки источников, версий и статусов доказательности.",
+        7: "История запусков и «Предложить исправление» без автопубликации."
+      };
+      const boxes = steps.map((step, i) => {
+        const col = i < 4 ? i : 7 - i;
+        const row = i < 4 ? 0 : 1;
+        const x = 24 + col * 230;
+        const y = 24 + row * 196;
+        const fill = step.checkpoint ? warnBg : paper;
+        const stroke = step.checkpoint ? warn : line;
+        return `
+          <g>
+            <rect x="${x}" y="${y}" width="210" height="168" rx="18" fill="${fill}" stroke="${stroke}" stroke-width="${step.checkpoint ? 2.5 : 1.5}"/>
+            <circle cx="${x + 26}" cy="${y + 28}" r="16" fill="${step.checkpoint ? warn : teal}"/>
+            <text x="${x + 26}" y="${y + 33}" text-anchor="middle" fill="${paper}" font-size="14" font-family="Segoe UI, sans-serif" font-weight="700">${step.n}</text>
+            <foreignObject x="${x + 48}" y="${y + 12}" width="150" height="52">
+              <div xmlns="http://www.w3.org/1999/xhtml" style="font: 700 13px/1.25 Segoe UI, sans-serif; color: ${ink};">${step.title}</div>
+            </foreignObject>
+            <foreignObject x="${x + 14}" y="${y + 70}" width="182" height="86">
+              <div xmlns="http://www.w3.org/1999/xhtml" style="font: 12px/1.35 Segoe UI, sans-serif; color: ${muted};">${shortText[step.n]}</div>
+            </foreignObject>
+          </g>
+        `;
+      }).join("");
+      const arrows = `
+        <path d="M234 108 H254" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M464 108 H484" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M694 108 H714" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M819 192 V220" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M714 304 H694" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M484 304 H464" stroke="${teal}" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="36" y="292" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">После шага 4 человек</text>
+        <text x="36" y="312" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">подтверждает список.</text>
+        <text x="36" y="332" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">Затем модель, проверки</text>
+        <text x="36" y="352" fill="${muted}" font-size="13" font-family="Segoe UI, sans-serif">и готовый результат.</text>
+      `;
+      return `
+        <svg viewBox="0 0 960 420" role="img" aria-label="Схема: как работает программа шаг за шагом">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="${teal}"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="960" height="420" rx="18" fill="${bg2}"/>
+          ${boxes}
+          ${arrows}
+        </svg>
+      `;
+    }
+
+    function renderFlow() {
+      document.getElementById("flowSvg").innerHTML = flowSvg();
+      document.getElementById("flowMobile").innerHTML = WORKBENCH_V2_STATE.steps.map((step, i) => `
+        <article class="flow-card">
+          <strong>${step.n}. ${step.title}</strong>
+          <p>${step.text}</p>
+        </article>
+        ${i < WORKBENCH_V2_STATE.steps.length - 1 ? '<div class="flow-arrow">↓</div>' : ""}
+      `).join("");
+      document.getElementById("flowList").innerHTML = WORKBENCH_V2_STATE.steps.map((step) => `
+        <article class="flow-item${step.checkpoint ? " checkpoint" : ""}">
+          <div class="step">${step.n}</div>
+          <div>
+            <strong>${step.title}${step.checkpoint ? ' <span class="pill warn">человек в контуре</span>' : ""}</strong>
+            <p>${step.text}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function screenSvg(id) {
+      const ink = cssVar("--ink");
+      const muted = cssVar("--muted");
+      const paper = cssVar("--paper");
+      const line = cssVar("--line");
+      const teal = cssVar("--teal");
+      const bg = cssVar("--bg");
+      const bg2 = cssVar("--bg-2");
+      const warn = cssVar("--warn");
+      const mock = cssVar("--mock");
+      const nav = ["Стол", "База", "Задача", "Запуски", "Ещё"];
+      const navSvg = nav.map((label, i) => {
+        const y = 78 + i * 36;
+        return `<text x="28" y="${y}" fill="${muted}" font-size="12" font-family="Segoe UI, sans-serif">${label}</text>`;
+      }).join("");
+      const chrome = `
+        <rect x="0" y="0" width="640" height="400" fill="${bg}"/>
+        <rect x="0" y="0" width="150" height="400" fill="${paper}" stroke="${line}"/>
+        <text x="18" y="36" fill="${ink}" font-size="14" font-family="Segoe UI, sans-serif" font-weight="700">TAGIR Workbench</text>
+        <text x="18" y="54" fill="${muted}" font-size="11" font-family="Segoe UI, sans-serif">Память, процедуры, контекст</text>
+        ${navSvg}
+      `;
+      const scenes = {
+        desk: `
+          <text x="176" y="40" fill="${ink}" font-size="20" font-family="Georgia, serif">Рабочий стол</text>
+          <rect x="176" y="56" width="108" height="22" rx="11" fill="${bg2}"/><text x="188" y="71" fill="${teal}" font-size="11" font-family="Segoe UI, sans-serif">Local Snapshot</text>
+          <rect x="292" y="56" width="92" height="22" rx="11" fill="${bg2}"/><text x="308" y="71" fill="${mock}" font-size="11" font-family="Segoe UI, sans-serif">Mock / демо</text>
+          <rect x="176" y="96" width="100" height="62" rx="12" fill="${paper}" stroke="${line}"/><text x="188" y="122" fill="${muted}" font-size="11">Проекты</text><text x="188" y="144" fill="${ink}" font-size="20" font-weight="700">4</text>
+          <rect x="286" y="96" width="100" height="62" rx="12" fill="${paper}" stroke="${line}"/><text x="298" y="122" fill="${muted}" font-size="11">Документы</text><text x="298" y="144" fill="${ink}" font-size="20" font-weight="700">201</text>
+          <rect x="396" y="96" width="100" height="62" rx="12" fill="${paper}" stroke="${line}"/><text x="408" y="122" fill="${muted}" font-size="11">Связи</text><text x="408" y="144" fill="${ink}" font-size="20" font-weight="700">305</text>
+          <rect x="506" y="96" width="110" height="62" rx="12" fill="${paper}" stroke="${line}"/><text x="518" y="122" fill="${muted}" font-size="11">Редакция</text><text x="518" y="144" fill="${ink}" font-size="18" font-weight="700">v0.8</text>
+          <rect x="176" y="176" width="214" height="196" rx="14" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="202" fill="${ink}" font-size="14" font-weight="700">4 проекта</text>
+          <text x="192" y="228" fill="${muted}" font-size="12">tagir-methodology</text>
+          <text x="192" y="250" fill="${muted}" font-size="12">pavel-rabinovich</text>
+          <text x="192" y="272" fill="${muted}" font-size="12">tagir-trajectory</text>
+          <text x="192" y="294" fill="${muted}" font-size="12">intelligence-trainer</text>
+          <rect x="406" y="176" width="210" height="196" rx="14" fill="${paper}" stroke="${line}"/>
+          <text x="422" y="202" fill="${ink}" font-size="14" font-weight="700">Последние запуски</text>
+          <rect x="422" y="318" width="150" height="32" rx="10" fill="${teal}"/>
+          <text x="438" y="339" fill="${paper}" font-size="12" font-family="Segoe UI, sans-serif">Поставить задачу</text>
+        `,
+        knowledge: `
+          <text x="176" y="40" fill="${ink}" font-size="20" font-family="Georgia, serif">База знаний</text>
+          <rect x="176" y="56" width="70" height="26" rx="13" fill="${teal}"/><text x="190" y="73" fill="${paper}" font-size="11">Все</text>
+          <rect x="252" y="56" width="78" height="26" rx="13" fill="${paper}" stroke="${line}"/><text x="264" y="73" fill="${ink}" font-size="11">L1 Ядро</text>
+          <rect x="336" y="56" width="96" height="26" rx="13" fill="${paper}" stroke="${line}"/><text x="346" y="73" fill="${ink}" font-size="11">L2 Методики</text>
+          <rect x="438" y="56" width="108" height="26" rx="13" fill="${paper}" stroke="${line}"/><text x="448" y="73" fill="${ink}" font-size="11">L3 Применения</text>
+          <rect x="552" y="56" width="64" height="26" rx="13" fill="${paper}" stroke="${line}"/><text x="560" y="73" fill="${ink}" font-size="11">Путь</text>
+          <rect x="176" y="96" width="440" height="32" rx="10" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="117" fill="${muted}" font-size="12">Поиск по базе</text>
+          <rect x="176" y="144" width="440" height="70" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="168" fill="${teal}" font-size="11">L1_core · FACT · approved</text>
+          <text x="192" y="190" fill="${ink}" font-size="14" font-weight="700">Ядро методологии</text>
+          <rect x="176" y="226" width="440" height="70" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="250" fill="${teal}" font-size="11">L2_methods_tools · TESTED</text>
+          <text x="192" y="272" fill="${ink}" font-size="14" font-weight="700">Методика и инструмент</text>
+          <rect x="176" y="308" width="440" height="70" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="332" fill="${teal}" font-size="11">L3_applications · HYPOTHESIS</text>
+          <text x="192" y="354" fill="${ink}" font-size="14" font-weight="700">Референсный кейс</text>
+        `,
+        tasks: `
+          <text x="176" y="40" fill="${ink}" font-size="20" font-family="Georgia, serif">Постановка задач</text>
+          <text x="176" y="64" fill="${muted}" font-size="12">Сначала собирается контекст. Модель ждёт проверки.</text>
+          <rect x="176" y="84" width="440" height="250" rx="14" fill="${paper}" stroke="${line}"/>
+          <text x="194" y="110" fill="${muted}" font-size="12">Задача на обычном русском языке</text>
+          <rect x="194" y="120" width="404" height="78" rx="10" fill="${bg}" stroke="${line}"/>
+          <text x="206" y="148" fill="${ink}" font-size="13">Подготовь предложение для директора</text>
+          <text x="206" y="168" fill="${ink}" font-size="13">образовательного центра</text>
+          <text x="194" y="222" fill="${muted}" font-size="12">Рецепт</text>
+          <rect x="194" y="232" width="404" height="32" rx="10" fill="${bg}" stroke="${line}"/>
+          <text x="206" y="253" fill="${ink}" font-size="12">edu_proposal · draft</text>
+          <rect x="194" y="278" width="14" height="14" rx="3" fill="${teal}"/>
+          <text x="216" y="290" fill="${ink}" font-size="12">preview_mode для черновиков</text>
+          <rect x="194" y="304" width="160" height="20" rx="8" fill="${teal}"/>
+          <text x="210" y="318" fill="${paper}" font-size="11">Собрать контекст</text>
+        `,
+        inspector: `
+          <text x="176" y="36" fill="${ink}" font-size="20" font-family="Georgia, serif">Инспектор контекста</text>
+          <rect x="176" y="48" width="150" height="22" rx="11" fill="${bg2}"/><text x="186" y="63" fill="${teal}" font-size="11">v0.8 · published</text>
+          <rect x="334" y="48" width="150" height="22" rx="11" fill="${bg2}"/><text x="344" y="63" fill="${warn}" font-size="11">edu_proposal · draft</text>
+          <rect x="492" y="48" width="110" height="22" rx="11" fill="${bg2}"/><text x="504" y="63" fill="${warn}" font-size="11">preview_mode</text>
+          <rect x="176" y="82" width="210" height="88" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="104" fill="${ink}" font-size="13" font-weight="700">Этап 0 — ядро</text>
+          <text x="190" y="126" fill="${muted}" font-size="11">Позиция автора, уровни,</text>
+          <text x="190" y="142" fill="${muted}" font-size="11">границы автоматизации</text>
+          <rect x="400" y="82" width="216" height="88" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="414" y="104" fill="${ink}" font-size="13" font-weight="700">Этап 1 — маршрут</text>
+          <text x="414" y="126" fill="${muted}" font-size="11">Почему выбран рецепт</text>
+          <text x="414" y="142" fill="${muted}" font-size="11">Бюджет и граф связей</text>
+          <rect x="176" y="184" width="440" height="150" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="206" fill="${ink}" font-size="13" font-weight="700">Документы: почему выбран каждый</text>
+          <rect x="190" y="220" width="14" height="14" rx="3" fill="${teal}"/>
+          <text x="212" y="232" fill="${ink}" font-size="12">Ядро · hop 0 · входит в любой запуск</text>
+          <rect x="190" y="246" width="14" height="14" rx="3" fill="${teal}"/>
+          <text x="212" y="258" fill="${ink}" font-size="12">Методика · hop 1 · связана с ядром</text>
+          <rect x="190" y="272" width="14" height="14" rx="3" fill="${bg2}" stroke="${line}"/>
+          <text x="212" y="284" fill="${muted}" font-size="12">Лишний документ можно выключить</text>
+          <rect x="190" y="300" width="188" height="24" rx="8" fill="${teal}"/>
+          <text x="204" y="316" fill="${paper}" font-size="11">Подтвердить и запустить</text>
+        `,
+        runs: `
+          <text x="176" y="40" fill="${ink}" font-size="20" font-family="Georgia, serif">Результат запуска</text>
+          <rect x="176" y="54" width="88" height="22" rx="11" fill="${bg2}"/><text x="190" y="69" fill="${teal}" font-size="11">succeeded</text>
+          <rect x="272" y="54" width="92" height="22" rx="11" fill="${bg2}"/><text x="286" y="69" fill="${mock}" font-size="11">Mock / демо</text>
+          <rect x="176" y="90" width="440" height="88" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="112" fill="${ink}" font-size="13" font-weight="700">Текст ответа</text>
+          <text x="190" y="134" fill="${muted}" font-size="12">Демонстрационный ответ помечен явно.</text>
+          <text x="190" y="154" fill="${muted}" font-size="12">Источники и редакция указаны в тексте.</text>
+          <rect x="176" y="190" width="214" height="100" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="212" fill="${ink}" font-size="13" font-weight="700">Проверки валидатора</text>
+          <text x="190" y="234" fill="${muted}" font-size="12">✓ источники на месте</text>
+          <text x="190" y="254" fill="${muted}" font-size="12">✓ версии совпали</text>
+          <text x="190" y="274" fill="${muted}" font-size="12">✓ статусы не завышены</text>
+          <rect x="402" y="190" width="214" height="100" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="416" y="212" fill="${ink}" font-size="13" font-weight="700">Источники</text>
+          <text x="416" y="234" fill="${muted}" font-size="12">artifact_id, версия, hash</text>
+          <text x="416" y="254" fill="${muted}" font-size="12">откуда взят каждый тезис</text>
+          <rect x="176" y="304" width="440" height="72" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="190" y="326" fill="${ink}" font-size="13" font-weight="700">Предложить исправление</text>
+          <text x="190" y="348" fill="${muted}" font-size="12">Черновик предложения, без автопубликации</text>
+        `,
+        settings: `
+          <text x="176" y="40" fill="${ink}" font-size="20" font-family="Georgia, serif">Настройки</text>
+          <rect x="176" y="60" width="214" height="140" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="86" fill="${ink}" font-size="14" font-weight="700">Провайдер модели</text>
+          <text x="192" y="112" fill="${muted}" font-size="12">Сейчас: Mock / демо</text>
+          <text x="192" y="134" fill="${muted}" font-size="12">Ключ на сервере: нет</text>
+          <text x="192" y="156" fill="${muted}" font-size="12">Браузер секреты не получает</text>
+          <rect x="402" y="60" width="214" height="140" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="418" y="86" fill="${ink}" font-size="14" font-weight="700">Знания</text>
+          <text x="418" y="112" fill="${muted}" font-size="12">Режим: Local Snapshot</text>
+          <text x="418" y="134" fill="${muted}" font-size="12">Живая база: нет</text>
+          <text x="418" y="156" fill="${muted}" font-size="12">Снимок доступен: да</text>
+          <rect x="176" y="216" width="214" height="140" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="192" y="242" fill="${ink}" font-size="14" font-weight="700">Поиск</text>
+          <text x="192" y="268" fill="${muted}" font-size="12">Снимок: простой поиск</text>
+          <text x="192" y="290" fill="${muted}" font-size="12">PostgreSQL: русский FTS</text>
+          <rect x="402" y="216" width="214" height="140" rx="12" fill="${paper}" stroke="${line}"/>
+          <text x="418" y="242" fill="${ink}" font-size="14" font-weight="700">Рецепты</text>
+          <text x="418" y="268" fill="${muted}" font-size="12">edu_proposal · draft</text>
+          <text x="418" y="290" fill="${muted}" font-size="12">meeting_analysis · draft</text>
+          <text x="418" y="312" fill="${muted}" font-size="12">research · draft</text>
+          <text x="418" y="334" fill="${muted}" font-size="12">document_synthesis · draft</text>
+        `
+      };
+      return `<svg viewBox="0 0 640 400" role="img" aria-label="Макет экрана">${chrome}${scenes[id]}</svg>`;
+    }
+
+    let activeScreen = WORKBENCH_V2_STATE.screens[0].id;
+
+    function renderScreens() {
+      document.getElementById("screenTabs").innerHTML = WORKBENCH_V2_STATE.screens.map((screen) => `
+        <button class="screen-tab" role="tab" type="button" data-screen="${screen.id}" aria-selected="${screen.id === activeScreen}">${screen.tab}</button>
+      `).join("");
+      const screen = WORKBENCH_V2_STATE.screens.find((item) => item.id === activeScreen);
+      document.getElementById("screenMock").innerHTML = screenSvg(screen.id);
+      document.getElementById("screenCopy").innerHTML = `
+        <article class="caption-card">
+          <strong>${screen.title}</strong>
+          <p>${screen.shown}</p>
+        </article>
+        <article class="caption-card">
+          <strong>Что нажать</strong>
+          <p>${screen.click}</p>
+        </article>
+      `;
+      document.querySelectorAll(".screen-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeScreen = btn.dataset.screen;
+          renderScreens();
+        });
+      });
+    }
+
+    function renderGuide() {
+      document.getElementById("guideGrid").innerHTML = WORKBENCH_V2_STATE.guide.map((item) => `
+        <article class="guide-card">
+          <strong>${item.title}</strong>
+          <p>${item.text}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderDiff(filter) {
+      const items = V2_CHANGES.filter((item) => filter === "all" || item.kind === filter);
+      document.getElementById("diffList").innerHTML = items.map((item) => `
+        <article class="diff-item">
+          <span class="pill ${item.kind}">${KIND_LABEL[item.kind]}</span>
+          <strong style="margin-top:8px">${item.title}</strong>
+          <p>${item.text}</p>
+        </article>
+      `).join("");
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      const dark = theme === "dark";
+      btn.setAttribute("aria-pressed", String(dark));
+      btn.textContent = dark ? "Светлая тема" : "Тёмная тема";
+      localStorage.setItem("tagir-map-v2-theme", theme);
+      renderFlow();
+      renderScreens();
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+    document.getElementById("diffFilters").addEventListener("click", (event) => {
+      const btn = event.target.closest(".filter");
+      if (!btn) return;
+      document.querySelectorAll(".filter").forEach((item) => item.setAttribute("aria-pressed", String(item === btn)));
+      renderDiff(btn.dataset.filter);
+    });
+
+    const savedTheme = localStorage.getItem("tagir-map-v2-theme");
+    renderHero();
+    renderGuide();
+    renderDiff("all");
+    applyTheme(savedTheme === "dark" ? "dark" : "light");
+  </script>
+</body>
+</html>
