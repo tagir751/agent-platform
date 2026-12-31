@@ -46,7 +46,7 @@ test("transcript pipeline saves text, pauses for context, then stores mock analy
   assert.equal(finished.status, "succeeded");
   assert.equal(finished.provider_mode, "mock");
   assert.match(finished.output_markdown || "", /MOCK PROVIDER/);
-  assert.match(finished.output_markdown || "", /Наблюдение/);
+  assert.match(finished.output_markdown || "", /Наблюден/);
   const analyses = await listAnalyses(created.transcript.id);
   assert.equal(analyses[0]?.status, "succeeded");
   assert.equal(analyses[0]?.agent_run_id, created.run.id);
@@ -238,8 +238,11 @@ test("postgres persistence writes workbench runs and transcripts through SQL", a
           total_tokens: params[16],
           latency_ms: params[17],
           error_summary: params[18],
-          created_at: params[19],
-          updated_at: params[20],
+          release_id: params[19],
+          selected_artifact_ids: JSON.parse(String(params[20] || "[]")),
+          operator_note: params[21],
+          created_at: params[22],
+          updated_at: params[23],
         });
         return { rows: [] };
       }

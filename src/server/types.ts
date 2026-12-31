@@ -262,7 +262,9 @@ export interface TaskRun {
   error_summary?: string;
   mock_disclaimer?: string;
   transcript_id?: string | null;
+  retrieval_text?: string | null;
   workstream_slug?: string | null;
+  operator_note?: string | null;
   model_name?: string;
   usage?: {
     prompt_tokens?: number;
@@ -313,6 +315,9 @@ export interface TranscriptAnalysisRecord {
   total_tokens: number | null;
   latency_ms: number | null;
   error_summary: string | null;
+  release_id: string | null;
+  selected_artifact_ids: string[];
+  operator_note: string | null;
   created_at: string;
   updated_at: string;
 }

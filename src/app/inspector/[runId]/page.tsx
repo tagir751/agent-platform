@@ -90,6 +90,7 @@ export default function InspectorPage() {
                 <td>
                   <strong>{item.title}</strong>
                   <div className="muted">{item.level} · {item.evidence_status} · hop {item.hop}</div>
+                  <div className="muted">{item.source}</div>
                   <div className="muted">{item.artifact_id}</div>
                 </td>
                 <td>{item.why_included}</td>

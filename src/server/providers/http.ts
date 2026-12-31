@@ -42,6 +42,7 @@ export async function callChatCompletions(options: {
   prompt: string;
   providerName: string;
   timeoutMs?: number;
+  jsonMode?: boolean;
 }): Promise<ChatCompletionResult> {
   if (!options.baseUrl) {
     throw new ProviderConfigError(`${options.providerName}: не задан базовый URL API.`);
@@ -67,6 +68,7 @@ export async function callChatCompletions(options: {
           { role: "system", content: options.system },
           { role: "user", content: options.prompt },
         ],
+        ...(options.jsonMode ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: controller.signal,
     });

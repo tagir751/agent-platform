@@ -63,9 +63,14 @@ export class OpenAICompatibleProvider implements ModelProvider {
   }
 
   async generateStructured<T>(input: GenerateTextInput & { schemaHint: string }): Promise<GenerateStructuredResult<T>> {
-    const result = await this.generateText({
+    const result = await callChatCompletions({
+      baseUrl: this.baseUrl,
+      apiKey: this.apiKey,
+      model: this.model,
       system: `${input.system}\nВерни JSON по схеме: ${input.schemaHint}`,
       prompt: input.prompt,
+      providerName: this.providerName,
+      jsonMode: true,
     });
     try {
       return {
@@ -76,13 +81,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
         latency_ms: result.latency_ms,
       };
     } catch {
-      return {
-        data: { markdown: result.text, parse_error: "Модель вернула невалидный JSON" } as T,
-        mode: this.mode,
-        model: result.model,
-        usage: result.usage,
-        latency_ms: result.latency_ms,
-      };
+      throw new Error(`${this.providerName}: модель вернула невалидный JSON. Результат не сохранён как успешный.`);
     }
   }
 }

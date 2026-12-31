@@ -47,13 +47,7 @@ export async function createTranscriptAnalysis(input: {
     transcript_text: text,
   });
 
-  const task = [
-    `Разбор транскрипта: ${title}`,
-    input.notes ? `Заметки: ${input.notes}` : "",
-    text.slice(0, 4000),
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const task = title;
 
   const run = await createTaskRun({
     task,
@@ -63,6 +57,7 @@ export async function createTranscriptAnalysis(input: {
     workstream_slug: input.workstream_slug,
     preview_mode: input.preview_mode ?? true,
     transcript_id: transcript.id,
+    retrieval_text: text,
   });
 
   const linked = await saveTranscript({

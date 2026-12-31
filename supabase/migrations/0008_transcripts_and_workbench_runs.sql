@@ -148,6 +148,9 @@ CREATE TABLE IF NOT EXISTS pavel.transcript_analyses (
   total_tokens integer,
   latency_ms integer,
   error_summary text,
+  release_id uuid REFERENCES pavel.methodology_releases(id) ON DELETE SET NULL,
+  selected_artifact_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+  operator_note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT transcript_analyses_status_check
@@ -165,6 +168,8 @@ CREATE TABLE IF NOT EXISTS pavel.transcript_analyses (
     CHECK (pg_catalog.jsonb_typeof(context_payload) = 'object'),
   CONSTRAINT transcript_analyses_validation_object_check
     CHECK (pg_catalog.jsonb_typeof(validation) = 'object'),
+  CONSTRAINT transcript_analyses_selected_artifact_ids_array_check
+    CHECK (pg_catalog.jsonb_typeof(selected_artifact_ids) = 'array'),
   CONSTRAINT transcript_analyses_tokens_check
     CHECK (
       (prompt_tokens IS NULL OR prompt_tokens >= 0)
@@ -182,6 +187,8 @@ CREATE INDEX IF NOT EXISTS transcript_analyses_project_id_idx
   ON pavel.transcript_analyses (project_id);
 CREATE INDEX IF NOT EXISTS transcript_analyses_created_at_idx
   ON pavel.transcript_analyses (created_at DESC);
+CREATE INDEX IF NOT EXISTS transcript_analyses_release_id_idx
+  ON pavel.transcript_analyses (release_id);
 
 DROP TRIGGER IF EXISTS trg_transcript_analyses_set_updated_at ON pavel.transcript_analyses;
 CREATE TRIGGER trg_transcript_analyses_set_updated_at
@@ -196,7 +203,13 @@ GRANT ALL ON TABLE pavel.transcript_analyses TO service_role;
 COMMENT ON TABLE pavel.transcripts IS
   'Recordings and transcripts for TAGIR Workbench. MVP stores pasted or uploaded text; audio_* columns are reserved for a later STT phase.';
 COMMENT ON TABLE pavel.transcript_analyses IS
-  'Structured DeepSeek/Workbench analyses of a transcript, including model metadata, token usage, and timing.';
+  'Structured DeepSeek/Workbench analyses of a transcript, including model metadata, token usage, timing, methodology release, and selected artifact IDs.';
+COMMENT ON COLUMN pavel.transcript_analyses.release_id IS
+  'Methodology release used for this analysis. Does not publish or alter TAGIR-METHODOLOGY v0.8.';
+COMMENT ON COLUMN pavel.transcript_analyses.selected_artifact_ids IS
+  'Artifact IDs selected by Context Builder for provenance verification.';
+COMMENT ON COLUMN pavel.transcript_analyses.operator_note IS
+  'Operator correction or note. Draft only; never auto-published.';
 COMMENT ON COLUMN pavel.transcripts.source_kind IS
   'pasted_text or uploaded_text in the MVP; audio is reserved for later upload + transcription.';
 COMMENT ON COLUMN pavel.transcripts.transcript_status IS

@@ -7,10 +7,16 @@
 ## 1. Что подготовить заранее
 
 1. Применить миграции `supabase/migrations/0001`–`0008` к `pavel-lab`. Для уже живой базы достаточно новой `0008_transcripts_and_workbench_runs.sql`. Файл идемпотентный и не удаляет существующие таблицы.
-2. Взять серверный `DATABASE_URL` проекта Supabase. Роль должна уметь читать и писать схему `pavel` (обычно `service_role` / postgres через pooler). Не используйте anon-ключ.
+2. Взять серверный `DATABASE_URL`. Это строка PostgreSQL вида `postgresql://USER:PASSWORD@HOST:5432/postgres`, а не API-ключ Supabase и не JWT `service_role`.
+   - Dashboard → Project Settings → Database → Connection string.
+   - Если VPS Beget только IPv4, выбирайте **Session Pooler** (`*.pooler.supabase.com:5432`). Direct host `db.<project>.supabase.co` часто резолвится только в IPv6.
+   - Не используйте anon-ключ и не кладите connection string в браузер.
 3. Подготовить `DEEPSEEK_API_KEY`. Ключ появится только на сервере.
+4. Задать `WORKBENCH_PASSWORD` и `WORKBENCH_SESSION_SECRET`. Без них production закрывает рабочие маршруты.
 
 Пока `0008` не применена, модуль транскриптов вернёт явную ошибку с именем миграции и не станет писать историю в локальный JSON на production.
+
+Перед применением выполните pre-check из `docs/verify-0008.sql`. После применения — post-check из того же файла. Редакцию `TAGIR-METHODOLOGY v0.8` не меняйте.
 
 ## 2. Пакеты на Ubuntu
 
@@ -31,7 +37,7 @@ sudo mkdir -p /opt/tagir-workbench
 sudo chown "$USER":"$USER" /opt/tagir-workbench
 git clone https://github.com/tagir751/agent-platform.git /opt/tagir-workbench
 cd /opt/tagir-workbench
-git checkout feat/deepseek-audio-mvp   # или main после слияния
+git checkout cursor/deepseek-audio-mvp-7cea   # или main после слияния
 npm ci
 npm run build
 ```
@@ -45,10 +51,12 @@ NODE_ENV=production
 TAGIR_KNOWLEDGE_MODE=postgres
 TAGIR_PERSISTENCE=postgres
 TAGIR_PROVIDER=deepseek
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres
+DATABASE_URL=postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-eu-central-1.pooler.supabase.com:5432/postgres
 DEEPSEEK_API_KEY=...
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_MODEL=deepseek-flash
+WORKBENCH_PASSWORD=...
+WORKBENCH_SESSION_SECRET=...
 TAGIR_DATA_DIR=/var/lib/tagir-workbench
 PORT=3000
 ```
@@ -139,6 +147,8 @@ sudo certbot --nginx -d example.beget.tech
 3. Раздел «Аудиозаписи и анализ» принимает вставку текста или `.txt`/`.md`.
 4. После «Собрать контекст» открывается инспектор. Генерация начинается только после подтверждения.
 5. История запусков читается после перезапуска сервиса: она лежит в `pavel.agent_runs`, не в локальном JSON.
+6. Вход закрыт паролем. `/api/health` не показывает строку подключения.
+7. Живой контур после ключей: `npm run verify:live`.
 
 ## 8. Обновление
 

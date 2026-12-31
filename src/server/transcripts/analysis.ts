@@ -25,6 +25,9 @@ export async function persistTranscriptAnalysisFromRun(run: TaskRun): Promise<Tr
     total_tokens: run.usage?.total_tokens ?? null,
     latency_ms: run.usage?.latency_ms ?? null,
     error_summary: run.error_summary ?? null,
+    release_id: run.context?.release.id ?? null,
+    selected_artifact_ids: run.context?.items.map((item) => item.artifact_id) ?? [],
+    operator_note: run.operator_note ?? existing?.operator_note ?? null,
     created_at: existing?.created_at || run.created_at || now,
     updated_at: now,
   };

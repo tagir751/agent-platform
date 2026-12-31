@@ -74,6 +74,9 @@ function mapAnalysis(row: Record<string, unknown>): TranscriptAnalysisRecord {
     total_tokens: (row.total_tokens as number) ?? null,
     latency_ms: (row.latency_ms as number) ?? null,
     error_summary: (row.error_summary as string) ?? null,
+    release_id: (row.release_id as string) ?? null,
+    selected_artifact_ids: Array.isArray(row.selected_artifact_ids) ? (row.selected_artifact_ids as string[]) : [],
+    operator_note: (row.operator_note as string) ?? null,
     created_at: new Date(String(row.created_at)).toISOString(),
     updated_at: new Date(String(row.updated_at)).toISOString(),
   };
@@ -246,12 +249,12 @@ export async function saveAnalysis(record: TranscriptAnalysisRecord): Promise<Tr
          id, transcript_id, agent_run_id, project_id, recipe_id, analysis_mode, status,
          output_markdown, output_structured, context_payload, validation, model_name,
          provider_mode, provider_label, prompt_tokens, completion_tokens, total_tokens,
-         latency_ms, error_summary, created_at, updated_at
+         latency_ms, error_summary, release_id, selected_artifact_ids, operator_note, created_at, updated_at
        ) values (
          $1,$2,$3,$4,$5,$6,$7,
          $8,$9::jsonb,$10::jsonb,$11::jsonb,$12,
          $13,$14,$15,$16,$17,
-         $18,$19,$20,$21
+         $18,$19,$20,$21::jsonb,$22,$23,$24
        )
        on conflict (id) do update set
          agent_run_id = excluded.agent_run_id,
@@ -268,6 +271,9 @@ export async function saveAnalysis(record: TranscriptAnalysisRecord): Promise<Tr
          total_tokens = excluded.total_tokens,
          latency_ms = excluded.latency_ms,
          error_summary = excluded.error_summary,
+         release_id = excluded.release_id,
+         selected_artifact_ids = excluded.selected_artifact_ids,
+         operator_note = excluded.operator_note,
          updated_at = excluded.updated_at`,
       [
         record.id,
@@ -289,6 +295,9 @@ export async function saveAnalysis(record: TranscriptAnalysisRecord): Promise<Tr
         record.total_tokens,
         record.latency_ms,
         record.error_summary,
+        record.release_id,
+        JSON.stringify(record.selected_artifact_ids ?? []),
+        record.operator_note,
         record.created_at,
         record.updated_at,
       ],

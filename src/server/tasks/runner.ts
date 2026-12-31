@@ -9,6 +9,11 @@ import { validateOutput } from "../validation/validator";
 import type { ContextPacket, TaskRun, TaskType } from "../types";
 import { getTranscript } from "../transcripts/store";
 import { persistTranscriptAnalysisFromRun } from "../transcripts/analysis";
+import {
+  renderTranscriptAnalysisMarkdown,
+  TRANSCRIPT_ANALYSIS_SCHEMA_HINT,
+  validateTranscriptAnalysis,
+} from "../analysis/schema";
 import { getRun, saveRun } from "./store";
 
 function now(): string {
@@ -37,6 +42,7 @@ export async function createTaskRun(input: {
   release_code?: string | null;
   preview_mode?: boolean;
   transcript_id?: string | null;
+  retrieval_text?: string | null;
 }): Promise<TaskRun> {
   const provider = providerStatus();
   const run: TaskRun = {
@@ -55,6 +61,7 @@ export async function createTaskRun(input: {
     provider_label: provider.label,
     status: "queued",
     transcript_id: input.transcript_id ?? null,
+    retrieval_text: input.retrieval_text ?? null,
     steps: [
       { id: "register", name: "Регистрация задачи", kind: "deterministic", status: "succeeded", started_at: now(), finished_at: now() },
       { id: "route", name: "Маршрутизация рецепта", kind: "deterministic", status: "pending" },
@@ -75,6 +82,7 @@ export async function createTaskRun(input: {
       project_slug: input.project_slug,
       release_code: input.release_code,
       preview_mode: input.preview_mode,
+      retrieval_text: input.retrieval_text,
     });
     run.task_type = packet.task_type;
     run.recipe_id = packet.recipe.recipe_id;
@@ -136,6 +144,9 @@ export async function confirmContextAndGenerate(runId: string, includedIds?: str
   await saveRun(run);
 
   try {
+    if (!run.retrieval_text && run.transcript_id) {
+      run.retrieval_text = (await getTranscript(run.transcript_id))?.transcript_text ?? null;
+    }
     assertProviderReady();
     const packet = await buildContext({
       task: run.task,
@@ -144,6 +155,7 @@ export async function confirmContextAndGenerate(runId: string, includedIds?: str
       release_code: run.release_code,
       preview_mode: run.preview_mode,
       included_ids: includedIds,
+      retrieval_text: run.retrieval_text,
     });
     run.context = packet;
 
@@ -151,35 +163,76 @@ export async function confirmContextAndGenerate(runId: string, includedIds?: str
     if (provider instanceof MockProvider) {
       provider.bind(packet, run.task_type);
     }
-    const generated = await provider.generateText({
-      system: `${STAGE0_CORE}\nРаботай только по подтверждённому контексту. Не выдумывай метрики.`,
-      prompt: await generationPrompt(run, packet),
-    });
-    run.output_markdown = generated.text;
-    run.provider_mode = generated.mode;
-    run.provider_label = provider.label;
-    run.model_name = generated.model;
-    run.usage = {
-      prompt_tokens: generated.usage?.prompt_tokens,
-      completion_tokens: generated.usage?.completion_tokens,
-      total_tokens: generated.usage?.total_tokens,
-      latency_ms: generated.latency_ms ?? generated.usage?.latency_ms,
-    };
-    if (generated.mode === "mock") {
-      run.mock_disclaimer = generated.disclaimer;
+    const prompt = await generationPrompt(run, packet);
+    let outputForValidation = "";
+    if (run.transcript_id || run.task_type === "transcript_analysis") {
+      const structured = await provider.generateStructured<Record<string, unknown>>({
+        system: `${STAGE0_CORE}\nРаботай только по подтверждённому контексту. Отвечай на русском. Не выдумывай цитаты, решения, сроки и метрики.`,
+        prompt,
+        schemaHint: TRANSCRIPT_ANALYSIS_SCHEMA_HINT,
+      });
+      const transcript = run.transcript_id ? await getTranscript(run.transcript_id) : null;
+      const allowed = new Set(packet.items.map((item) => item.artifact_id));
+      const validated = validateTranscriptAnalysis(structured.data, transcript?.transcript_text || run.retrieval_text || run.task, allowed);
+      if (!validated.ok) {
+        throw new Error(`Структурированный ответ не прошёл проверку схемы transcript_analysis: ${validated.errors.join(" ")}`);
+      }
+      run.output_structured = validated.value as unknown as Record<string, unknown>;
+      run.output_markdown = renderTranscriptAnalysisMarkdown(validated.value, {
+        release: `${packet.release.code} (${packet.release.status})`,
+        artifacts: packet.items.map((item) => ({
+          artifact_id: item.artifact_id,
+          title: item.title,
+          level: item.level,
+          evidence_status: item.evidence_status,
+        })),
+      });
+      if (structured.mode === "mock") {
+        run.mock_disclaimer = structured.disclaimer;
+        run.output_markdown = `${structured.disclaimer}\n\n${run.output_markdown}`;
+      }
+      run.provider_mode = structured.mode;
+      run.provider_label = provider.label;
+      run.model_name = structured.model;
+      run.usage = {
+        prompt_tokens: structured.usage?.prompt_tokens,
+        completion_tokens: structured.usage?.completion_tokens,
+        total_tokens: structured.usage?.total_tokens,
+        latency_ms: structured.latency_ms ?? structured.usage?.latency_ms,
+      };
+      outputForValidation = run.output_markdown;
+    } else {
+      const generated = await provider.generateText({
+        system: `${STAGE0_CORE}\nРаботай только по подтверждённому контексту. Не выдумывай метрики.`,
+        prompt,
+      });
+      run.output_markdown = generated.text;
+      run.provider_mode = generated.mode;
+      run.provider_label = provider.label;
+      run.model_name = generated.model;
+      run.usage = {
+        prompt_tokens: generated.usage?.prompt_tokens,
+        completion_tokens: generated.usage?.completion_tokens,
+        total_tokens: generated.usage?.total_tokens,
+        latency_ms: generated.latency_ms ?? generated.usage?.latency_ms,
+      };
+      if (generated.mode === "mock") {
+        run.mock_disclaimer = generated.disclaimer;
+      }
+      const structured = await provider.generateStructured<Record<string, unknown>>({
+        system: STAGE0_CORE,
+        prompt: generated.text,
+        schemaHint: "markdown, cited_artifact_ids, release, observations, hypotheses, unknowns",
+      });
+      run.output_structured = structured.data;
+      run.usage = mergeUsage(run.usage, {
+        prompt_tokens: structured.usage?.prompt_tokens,
+        completion_tokens: structured.usage?.completion_tokens,
+        total_tokens: structured.usage?.total_tokens,
+        latency_ms: structured.latency_ms ?? structured.usage?.latency_ms,
+      });
+      outputForValidation = generated.text;
     }
-    const structured = await provider.generateStructured<Record<string, unknown>>({
-      system: STAGE0_CORE,
-      prompt: generated.text,
-      schemaHint: "markdown, cited_artifact_ids, release, observations, hypotheses, unknowns",
-    });
-    run.output_structured = structured.data;
-    run.usage = mergeUsage(run.usage, {
-      prompt_tokens: structured.usage?.prompt_tokens,
-      completion_tokens: structured.usage?.completion_tokens,
-      total_tokens: structured.usage?.total_tokens,
-      latency_ms: structured.latency_ms ?? structured.usage?.latency_ms,
-    });
     run.steps[4].status = "succeeded";
     run.steps[5].status = "running";
 
@@ -187,22 +240,24 @@ export async function confirmContextAndGenerate(runId: string, includedIds?: str
     const recipe = getRecipe(run.recipe_id);
     if (!recipe) throw new Error("Рецепт запуска не найден");
     const artifacts = await repo.listArtifacts({ include_content: true });
-    run.validation = validateOutput({ packet, recipe, output: generated.text, artifacts });
+    run.validation = validateOutput({ packet, recipe, output: outputForValidation, artifacts });
     run.provenance = {
       release: packet.release,
       recipe: packet.recipe,
       knowledge_mode: packet.knowledge_mode,
-      provider_mode: generated.mode,
+      provider_mode: run.provider_mode,
       provider_label: provider.label,
-      model_name: generated.model,
+      model_name: run.model_name,
       usage: run.usage,
-      mock: generated.mode === "mock",
+      mock: run.provider_mode === "mock",
       transcript_id: run.transcript_id ?? null,
       artifacts: packet.items.map((item) => ({
         artifact_id: item.artifact_id,
         version_label: item.version_label,
         content_hash: item.content_hash,
         evidence_status: item.evidence_status,
+        level: item.level,
+        source: item.source,
         why_included: item.why_included,
       })),
     };
@@ -233,6 +288,7 @@ export async function rebuildContext(runId: string, includedIds?: string[]): Pro
     release_code: run.release_code,
     preview_mode: run.preview_mode,
     included_ids: includedIds,
+    retrieval_text: run.retrieval_text,
   });
   run.context = packet;
   run.updated_at = now();

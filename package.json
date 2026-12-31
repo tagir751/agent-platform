@@ -9,6 +9,7 @@
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=1 tests/overnight/*.test.ts tests/transcript/*.test.ts",
+    "verify:live": "tsx scripts/verify_live_transcript.ts",
     "context:build": "tsx src/server/cli/context.ts"
   },
   "engines": {

@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
+import { redactSecrets } from "@/server/db/errors";
 import { persistenceStatus } from "@/server/db/persistence";
 import { hasDatabaseUrl, pingDatabase } from "@/server/db/pool";
 import { getKnowledgeRepository, resolveKnowledgeMode } from "@/server/knowledge";
 import { providerStatus } from "@/server/providers";
+
+function safeError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return redactSecrets(message).replace(/postgres(?:ql)?:\/\/\S+/gi, "postgresql://[redacted]");
+}
 
 export async function GET() {
   const persistence = persistenceStatus();
@@ -13,7 +19,7 @@ export async function GET() {
     try {
       dbReachable = await pingDatabase();
     } catch (error) {
-      dbError = error instanceof Error ? error.message : String(error);
+      dbError = safeError(error);
     }
   }
 
@@ -22,7 +28,7 @@ export async function GET() {
     const repo = await getKnowledgeRepository();
     knowledgeOk = await repo.ping();
   } catch (error) {
-    dbError = dbError || (error instanceof Error ? error.message : String(error));
+    dbError = dbError || safeError(error);
   }
 
   const productionNeedsDb = process.env.NODE_ENV === "production" || process.env.TAGIR_REQUIRE_DB === "true";
@@ -38,7 +44,11 @@ export async function GET() {
       ready: ok,
       knowledge_mode: resolveKnowledgeMode(),
       knowledge_ok: knowledgeOk,
-      persistence,
+      persistence: {
+        mode: persistence.mode,
+        durable: persistence.durable,
+        error: persistence.error,
+      },
       database: {
         configured: hasDatabaseUrl(),
         reachable: dbReachable,
