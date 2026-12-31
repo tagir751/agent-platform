@@ -1,0 +1,419 @@
+{
+  "code": "TAGIR-METHODOLOGY v0.8",
+  "title": "Базовая консолидированная редакция методологии TAGIR (проект на утверждение)",
+  "status": "draft",
+  "approved_by": null,
+  "notes": "Первая сквозная редакция, объединяющая ядро X (L1), прикладную методологию metod1.0 + PR #3 + ЭЛИФ + TAGIR (L2) и референсные практические кейсы (L3). Требует явного утверждения Тагиром перед переводом в статус published.",
+  "existing_core_artifacts_included": [
+    {
+      "id": "6a2875e5-db59-4032-b5d7-54306fb320e0",
+      "title": "Работа с неопределённостью и «методология методологий»",
+      "level": "L1_core",
+      "status": "active"
+    },
+    {
+      "id": "82e6751a-12f8-4855-a9c0-16b0325765d6",
+      "title": "X: генеративная методология и реляционная преемственность (ядро X)",
+      "level": "L1_core",
+      "status": "active"
+    }
+  ],
+  "manifest_fulltext_candidates_by_level": {
+    "L2_methods_tools": [
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "DECISIONS.md",
+        "size_bytes": 16672
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "README.md",
+        "size_bytes": 16957
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/00_PROJECT_CONTEXT.md",
+        "size_bytes": 24114
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/01_MODEL_PRINCIPLES.md",
+        "size_bytes": 18670
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/02_PRODUCT_ARCHITECTURE.md",
+        "size_bytes": 11309
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/03_PILOT_DESIGN.md",
+        "size_bytes": 18752
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/04_TWO_LEVEL_LEARNING_CYCLE.md",
+        "size_bytes": 24311
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/05_METHOD_OVERVIEW.md",
+        "size_bytes": 42497
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/06_GRAPH_AUDIT.md",
+        "size_bytes": 32809
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/07_ENTRY_COLLECTIVE_THINKING_AND_AUTHORSHIP.md",
+        "size_bytes": 7440
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/08_TEACHER_CONVERSATION.md",
+        "size_bytes": 38766
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/09_CLASSROOM_INTELLECTUAL_WORK_AND_PEDAGOGICAL_PRACTICE.md",
+        "size_bytes": 18353
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/10_ECONOMY_OF_CORRECT_ACTION.md",
+        "size_bytes": 25573
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "research/DECISION_MAKER_MEASUREMENT_FRAMEWORK_2026-12-10.md",
+        "size_bytes": 70131
+      },
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "research/EVIDENCE_MAP.md",
+        "size_bytes": 51667
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/01_Методологическое_ядро.md",
+        "size_bytes": 11608
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/05_WORKING_METHOD.md",
+        "size_bytes": 3569
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/06_HISTORY_AND_METHODS.md",
+        "size_bytes": 15323
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/13_REPOSITORY_METHODOLOGY_AUDIT.md",
+        "size_bytes": 75139
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/27_ECONOMY_OF_CORRECT_ACTION.md",
+        "size_bytes": 20777
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "top1/strategic-methodology-presentation/author/01_CONCEPT_VERIFICATION_2026-12-21.md",
+        "size_bytes": 32652
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "top1/strategic-methodology-presentation/v2/01_METHODOLOGY_ARCHITECTURE_AUDIT.md",
+        "size_bytes": 39736
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "top1/strategic-methodology-presentation/v2/02_RESEARCH_AND_EVIDENCE_MAP.md",
+        "size_bytes": 31280
+      },
+      {
+        "repo": "biznes",
+        "branch": "methodology/change-measurement-and-forge",
+        "merged": false,
+        "path": "docs/11_CHANGE_MEASUREMENT_AND_DUAL_SUBJECTIVITY.md",
+        "size_bytes": 14400
+      },
+      {
+        "repo": "biznes",
+        "branch": "methodology/change-measurement-and-forge",
+        "merged": false,
+        "path": "docs/12_FORGE_CONCEPT_AND_METHODOLOGY_AGENT.md",
+        "size_bytes": 8395
+      },
+      {
+        "repo": "biznes",
+        "branch": "methodology/change-measurement-and-forge",
+        "merged": false,
+        "path": "docs/14_ELIF_INFORMATION_SYSTEM_AND_OBSERVATION_MODEL.md",
+        "size_bytes": 21735
+      },
+      {
+        "repo": "biznes",
+        "branch": "methodology/change-measurement-and-forge",
+        "merged": false,
+        "path": "docs/15_ADDITIONAL_CONTEXT_FROM_METOD1.0_CLASSROOM_PRACTICE.md",
+        "size_bytes": 8003
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "00_START_HERE/PROJECT_THESIS.md",
+        "size_bytes": 10195
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "02_METHOD_AND_VISION/CORE_METHODOLOGY.md",
+        "size_bytes": 6898
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "02_METHOD_AND_VISION/HUMAN_AI_COLLABORATION.md",
+        "size_bytes": 4906
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "02_METHOD_AND_VISION/PEDAGOGICAL_PRINCIPLES.md",
+        "size_bytes": 4774
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "02_METHOD_AND_VISION/RELATION_TO_EXISTING_APPROACHES.md",
+        "size_bytes": 6061
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "02_METHOD_AND_VISION/SELF_LEARNING_ORGANIZATION.md",
+        "size_bytes": 4302
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "04_TECHNOLOGY/HUMAN_RESPONSIBILITY.md",
+        "size_bytes": 4769
+      },
+      {
+        "repo": "projects",
+        "branch": "main",
+        "merged": true,
+        "path": "research/ai-era-management-forecast-2027-2030/03_IMPLICATIONS_FOR_EDUCATIONAL_METHODOLOGY.md",
+        "size_bytes": 28664
+      },
+      {
+        "repo": "projects",
+        "branch": "main",
+        "merged": true,
+        "path": "research/educational-organization-ai-transformation/08_INTEGRATION_INTO_TAGIR_METHODOLOGY.md",
+        "size_bytes": 17154
+      },
+      {
+        "repo": "marketing",
+        "branch": "main",
+        "merged": true,
+        "path": "10_AGENT_OUTPUT_PROTOCOL.md",
+        "size_bytes": 13361
+      }
+    ],
+    "L3_applications": [
+      {
+        "repo": "metod1.0",
+        "branch": "main",
+        "merged": true,
+        "path": "meeting/PILOT_CONCEPT_FOR_COLLEGE.md",
+        "size_bytes": 7962
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/02_Хронология_пилота.md",
+        "size_bytes": 7934
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/03_Реестр_свидетельств.md",
+        "size_bytes": 16772
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/04_Кейс_для_потенциальных_клиентов.md",
+        "size_bytes": 12965
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/06_Протокол_ведения_кейса.md",
+        "size_bytes": 5618
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/07_Карточки_пилотных_эпизодов.md",
+        "size_bytes": 13936
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/10_Программный_контур_ЭЛИФ.md",
+        "size_bytes": 19078
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/11_Матрица_функций_пилота.md",
+        "size_bytes": 23074
+      },
+      {
+        "repo": "ELIFmetod",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/12_Контекст_авторского_замысла.md",
+        "size_bytes": 17816
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "docs/24_TAGIR_AUTHOR_VISION_MOBILE_COURSE_2026-12-22.md",
+        "size_bytes": 20492
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "top1/mobile-app-course/03_AUTHOR_METHOD_MAP.md",
+        "size_bytes": 11056
+      },
+      {
+        "repo": "biznes",
+        "branch": "main",
+        "merged": true,
+        "path": "top1/mobile-app-course/04_TEACHING_METHOD.md",
+        "size_bytes": 21937
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "05_PRACTICE_AND_CASES/EVIDENCE_REGISTER.md",
+        "size_bytes": 4799
+      },
+      {
+        "repo": "tagir-educational-transformation",
+        "branch": "main",
+        "merged": true,
+        "path": "08_RESEARCH/CONTRADICTIONS.md",
+        "size_bytes": 5360
+      },
+      {
+        "repo": "marketing",
+        "branch": "main",
+        "merged": true,
+        "path": "PROOF_BANK.md",
+        "size_bytes": 12959
+      },
+      {
+        "repo": "trener",
+        "branch": "main",
+        "merged": true,
+        "path": "v0.2/V02_CONCEPT.md",
+        "size_bytes": 19700
+      },
+      {
+        "repo": "trener",
+        "branch": "main",
+        "merged": true,
+        "path": "v0.2/V02_HYPOTHESES.md",
+        "size_bytes": 23587
+      },
+      {
+        "repo": "trener",
+        "branch": "main",
+        "merged": true,
+        "path": "v0.2/V02_METHOD.md",
+        "size_bytes": 32339
+      }
+    ]
+  },
+  "counts": {
+    "existing_L1_core": 2,
+    "fulltext_L2_methods_tools": 37,
+    "fulltext_L3_applications": 18,
+    "total_items": 57,
+    "unmerged_pr_items": 4
+  }
+}

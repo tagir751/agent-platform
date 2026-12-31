@@ -1,0 +1,32 @@
+{
+  "exported_at": "2026-12-31T15:18:07.015Z",
+  "project_name": "pavel-lab",
+  "project_ref": "exdpabnwsggwrinkjcap",
+  "schema": "pavel",
+  "db_size_bytes": 19134131,
+  "db_size_mb": 18.25,
+  "db_size_pretty": "18 MB",
+  "artifacts_total_chars": 1586161,
+  "artifacts_total_bytes": 2759055,
+  "row_counts": {
+    "projects": 3,
+    "workstreams": 11,
+    "research_questions": 11,
+    "sources": 43,
+    "evidence": 13,
+    "observations": 11,
+    "hypotheses": 14,
+    "experiments": 4,
+    "decisions": 12,
+    "artifacts": 201,
+    "relations": 266,
+    "agent_runs": 4,
+    "agent_assessments": 4,
+    "activity_log": 4,
+    "methodology_releases": 1,
+    "methodology_release_items": 57
+  },
+  "total_rows": 659,
+  "broken_from": 0,
+  "broken_to": 0
+}

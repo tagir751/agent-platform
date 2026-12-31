@@ -1,0 +1,11 @@
+.env
+.env.*
+*.log
+.DS_Store
+node_modules/
+knowledge/snapshots/stage5_fetched_docs.json
+
+# Сырые дампы содержат личные материалы и не публикуются в открытый репозиторий.
+backups/**/data_dump.sql
+backups/**/data_dump.sql.gz
+backups/**/*.dump
