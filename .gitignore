@@ -1,9 +1,14 @@
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store
 node_modules/
+.next/
+.data/
+.data-test/
 knowledge/snapshots/stage5_fetched_docs.json
+*.tsbuildinfo
 
 # Сырые дампы содержат личные материалы и не публикуются в открытый репозиторий.
 backups/**/data_dump.sql

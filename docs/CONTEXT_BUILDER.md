@@ -1,5 +1,7 @@
 # Context Builder — сборщик методологического контекста TAGIR
 
+Актуальная сборка контекста описана в `docs/CONTEXT_ENGINE.md`. Этот файл сохраняет контракт прототипа Stage 7 и CLI `--emit-sql`.
+
 **Расположение:** `services/context-builder/context_builder.mjs`
 **Зависимости:** только стандартная библиотека Node.js (и `psql` при прямом запуске с `DATABASE_URL`).
 

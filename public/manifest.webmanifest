@@ -1,0 +1,9 @@
+{
+  "name": "TAGIR Workbench",
+  "short_name": "TAGIR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1f4f4a",
+  "lang": "ru"
+}
