@@ -1,0 +1,26 @@
+[
+  {
+    "version": "20261231132203",
+    "name": "0001_baseline_pavel_schema"
+  },
+  {
+    "version": "20261231132206",
+    "name": "0002_fk_indexes"
+  },
+  {
+    "version": "20261231132211",
+    "name": "0003_status_checks_and_updated_at"
+  },
+  {
+    "version": "20261231132214",
+    "name": "0004_relations_integrity"
+  },
+  {
+    "version": "20261231132217",
+    "name": "0005_agent_foundation"
+  },
+  {
+    "version": "20261231132221",
+    "name": "0006_access_model_docs"
+  }
+]
