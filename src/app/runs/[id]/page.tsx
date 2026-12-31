@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -33,6 +34,17 @@ export default function RunDetailPage() {
         <span className="badge">{run.knowledge_mode}</span>
       </div>
       {run.mock_disclaimer && <p className="card" style={{ marginTop: 12 }}>{run.mock_disclaimer}</p>}
+      {run.error_summary && <p className="card" style={{ marginTop: 12, color: "var(--danger)" }}>{run.error_summary}</p>}
+      {run.transcript_id && (
+        <p style={{ marginTop: 12 }}>
+          <Link href={`/transcripts/${run.transcript_id}`}>Открыть транскрипт</Link>
+        </p>
+      )}
+      {run.usage && (
+        <p className="muted">
+          Модель: {run.model_name || "UNKNOWN"} · токены: {run.usage.total_tokens ?? "UNKNOWN"} · время: {run.usage.latency_ms ?? "UNKNOWN"} мс
+        </p>
+      )}
       <section className="card" style={{ marginTop: 16 }}>
         <h2>Markdown</h2>
         <div className="pre">{run.output_markdown || "Результата ещё нет."}</div>

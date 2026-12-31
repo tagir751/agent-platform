@@ -13,7 +13,7 @@ const DISCLAIMER =
 function mockBody(taskType: TaskType, packet?: ContextPacket): string {
   const release = packet?.release.code ?? "TAGIR-METHODOLOGY v0.8";
   const ids = (packet?.items || []).map((item) => `- ${item.artifact_id} | ${item.level} | ${item.evidence_status} | ${item.title}`).join("\n");
-  if (taskType === "meeting_analysis") {
+  if (taskType === "meeting_analysis" || taskType === "transcript_analysis") {
     return [
       DISCLAIMER,
       "",
@@ -114,6 +114,8 @@ export class MockProvider implements ModelProvider {
       mode: "mock",
       model: "mock-template",
       disclaimer: DISCLAIMER,
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, latency_ms: 0 },
+      latency_ms: 0,
     };
   }
 
@@ -130,6 +132,8 @@ export class MockProvider implements ModelProvider {
       mode: "mock",
       model: "mock-template",
       disclaimer: DISCLAIMER,
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, latency_ms: 0 },
+      latency_ms: 0,
     };
   }
 }

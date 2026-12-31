@@ -166,3 +166,15 @@
 ## 16. Overnight-цикл Workbench без изменения production-схемы
 
 В репозиторий добавлены TAGIR Workbench, Context Builder 2.0, черновики рецептов, локальный снимок метаданных и проверки draft/published. Схема и данные production `pavel-lab` этим шагом не менялись: редакция `TAGIR-METHODOLOGY v0.8` остаётся `published`, 4 проекта, 201 артефакт, 305 связей. Миграции `0001`–`0007` не переписывались.
+
+## 17. Подготовлена миграция 0008 для транскриптов и истории Workbench
+
+В репозиторий добавлен файл `supabase/migrations/0008_transcripts_and_workbench_runs.sql`. На живую базу `pavel-lab` он этим шагом не применялся.
+
+Миграция добавляет:
+
+- таблицу `pavel.transcripts` для готового текста записи и запасных полей будущего аудио/STT;
+- таблицу `pavel.transcript_analyses` для разбора, модели, токенов и времени;
+- поля Workbench в `pavel.agent_runs`, статус `awaiting_context_confirmation` и необязательный `project_id`.
+
+Существующие 16 таблиц, append-only `activity_log` и редакция `TAGIR-METHODOLOGY v0.8` не переписываются. После ручного применения `0008` в схеме будет 18 таблиц.

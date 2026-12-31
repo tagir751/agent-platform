@@ -41,6 +41,14 @@ const KEYWORDS: Record<TaskType, string[]> = {
     "объедини",
     "несколько документ",
   ],
+  transcript_analysis: [
+    "транскрипт",
+    "расшифров",
+    "аудиозапис",
+    "видеотекст",
+    "стенограмм запис",
+    "запись встреч",
+  ],
 };
 
 export interface RoutingDecision {
@@ -59,12 +67,14 @@ export function routeTask(task: string, explicitType?: string | null): RoutingDe
     meeting_analysis: 0,
     research: 0,
     document_synthesis: 0,
+    transcript_analysis: 0,
   } as Record<TaskType, number>;
   const matched: Record<TaskType, string[]> = {
     edu_proposal: [],
     meeting_analysis: [],
     research: [],
     document_synthesis: [],
+    transcript_analysis: [],
   };
 
   for (const [type, words] of Object.entries(KEYWORDS) as Array<[TaskType, string[]]>) {

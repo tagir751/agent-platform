@@ -7,6 +7,7 @@ node_modules/
 .next/
 .data/
 .data-test/
+.data-test-transcripts/
 knowledge/snapshots/stage5_fetched_docs.json
 *.tsbuildinfo
 

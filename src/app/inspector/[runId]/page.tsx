@@ -30,6 +30,14 @@ export default function InspectorPage() {
     });
     const json = await response.json();
     setBusy(false);
+    if (json.run?.status === "failed") {
+      setRun(json.run);
+      return;
+    }
+    if (!response.ok) {
+      setRun((prev: any) => ({ ...prev, error_summary: json.error || "Не удалось запустить генерацию" }));
+      return;
+    }
     if (json.run) router.push(`/runs/${json.run.id}`);
   }
 
@@ -89,6 +97,7 @@ export default function InspectorPage() {
             ))}
           </tbody>
         </table>
+        {run.error_summary && <p style={{ color: "var(--danger)" }}>{run.error_summary}</p>}
         <button className="btn" disabled={busy} onClick={confirm} style={{ marginTop: 12 }}>
           {busy ? "Запускаю…" : "Подтвердить и запустить"}
         </button>

@@ -16,13 +16,19 @@ export type ReleaseStatus = "draft" | "published" | "superseded" | "archived";
 
 export type RecipeStatus = "draft" | "published";
 
-export type TaskType = "edu_proposal" | "meeting_analysis" | "research" | "document_synthesis";
+export type TaskType = "edu_proposal" | "meeting_analysis" | "research" | "document_synthesis" | "transcript_analysis";
 
 export type RetrievalMode = "direct" | "graph_augmented" | "global_synthesis" | "temporal_historical";
 
 export type KnowledgeMode = "snapshot" | "postgres";
 
-export type ProviderMode = "mock" | "openai_compatible";
+export type ProviderMode = "mock" | "openai_compatible" | "deepseek";
+
+export type PersistenceMode = "postgres" | "json";
+
+export type TranscriptSourceKind = "pasted_text" | "uploaded_text" | "audio";
+
+export type TranscriptStatus = "pending" | "processing" | "ready" | "failed";
 
 export type RootCause =
   | "knowledge_gap"
@@ -255,6 +261,60 @@ export interface TaskRun {
   provenance?: Record<string, unknown>;
   error_summary?: string;
   mock_disclaimer?: string;
+  transcript_id?: string | null;
+  workstream_slug?: string | null;
+  model_name?: string;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+    latency_ms?: number;
+  };
+}
+
+export interface TranscriptRecord {
+  id: string;
+  title: string;
+  notes: string | null;
+  project_slug: string | null;
+  workstream_slug: string | null;
+  source_kind: TranscriptSourceKind;
+  original_filename: string | null;
+  mime_type: string | null;
+  transcript_text: string;
+  transcript_status: TranscriptStatus;
+  language: string | null;
+  content_hash: string | null;
+  audio_storage_bucket: string | null;
+  audio_storage_path: string | null;
+  audio_duration_ms: number | null;
+  audio_mime_type: string | null;
+  created_by_run_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TranscriptAnalysisRecord {
+  id: string;
+  transcript_id: string;
+  agent_run_id: string | null;
+  recipe_id: string;
+  analysis_mode: string;
+  status: TaskRun["status"];
+  output_markdown: string | null;
+  output_structured: Record<string, unknown>;
+  context_payload: Record<string, unknown>;
+  validation: Record<string, unknown>;
+  model_name: string | null;
+  provider_mode: string | null;
+  provider_label: string | null;
+  prompt_tokens: number | null;
+  completion_tokens: number | null;
+  total_tokens: number | null;
+  latency_ms: number | null;
+  error_summary: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface SystemStatus {
@@ -265,6 +325,11 @@ export interface SystemStatus {
   provider_configured: boolean;
   live_db_reachable: boolean;
   snapshot_available: boolean;
+  persistence_mode: PersistenceMode | "unconfigured";
+  persistence_label: string;
+  persistence_durable: boolean;
+  provider_error?: string;
+  persistence_error?: string;
   active_release: { code: string; status: ReleaseStatus; approved_by: string | null } | null;
   counts: {
     projects: number;

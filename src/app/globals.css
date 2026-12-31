@@ -106,7 +106,7 @@ textarea { min-height: 120px; resize: vertical; }
   .grid.cols-2, .grid.cols-4 { grid-template-columns: 1fr; }
   .mobile-nav {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     position: fixed;
     left: 0; right: 0; bottom: 0;
     background: #fbf8f2;

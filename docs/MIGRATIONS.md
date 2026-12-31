@@ -12,6 +12,8 @@
 | `0004_relations_integrity.sql` | Словарь 8 `relation_type`, валидация концов, `BEFORE DELETE` защита | Применена | Выполняется |
 | `0005_agent_foundation.sql` | `agent_runs`, `agent_assessments`, append-only `activity_log`, `created_by_run_id` + индексы | Применена | Выполняется |
 | `0006_access_model_docs.sql` | `COMMENT ON` на схему, 14 таблиц и ключевые колонки | Применена | Выполняется |
+| `0007_releases_and_fts.sql` | Редакции методологии, FTS, поля Context Builder в `agent_runs` | Применена | Выполняется |
+| `0008_transcripts_and_workbench_runs.sql` | Транскрипты, анализы и durable-поля Workbench в `agent_runs` | Подготовлена, этим циклом на production не применялась | Выполняется |
 
 ## 2. Правила создания новых миграций
 
@@ -40,6 +42,6 @@ done
 2. Применить на production через Supabase MCP `apply_migration` (или `supabase db push` при подключённом CLI).
 3. Выполнить пост-проверки:
    - `get_advisors` (`security` и `performance`): 0 `unindexed_foreign_keys`, 0 предупреждений по функциям/правам;
-   - сверка счётчиков строк всех 14 таблиц;
+   - сверка счётчиков строк всех таблиц схемы `pavel`;
    - обновление `types/database.types.ts` через `generate_typescript_types` для схемы `["pavel"]`;
    - коммит в Git.

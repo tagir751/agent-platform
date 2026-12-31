@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "Рабочий стол", short: "Стол" },
   { href: "/knowledge", label: "База знаний", short: "База" },
+  { href: "/transcripts", label: "Аудиозаписи и анализ", short: "Записи" },
   { href: "/tasks", label: "Постановка задач", short: "Задача" },
   { href: "/runs", label: "История запусков", short: "Запуски" },
   { href: "/settings", label: "Настройки", short: "Ещё" },
@@ -22,7 +23,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <small>Память, процедуры, контекст</small>
         </div>
         {LINKS.map((link) => (
-          <Link key={link.href} href={link.href} className={pathname === link.href ? "active" : ""}>
+          <Link
+            key={link.href}
+            href={link.href}
+            className={pathname === link.href || pathname.startsWith(`${link.href}/`) ? "active" : ""}
+          >
             {link.label}
           </Link>
         ))}

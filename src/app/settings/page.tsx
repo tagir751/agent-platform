@@ -18,7 +18,15 @@ export default function SettingsPage() {
           <p>{status.provider_label}</p>
           <p className="muted">Режим: {status.provider_mode}</p>
           <p className="muted">Ключ на сервере задан: {status.provider_configured ? "да" : "нет"}</p>
+          {status.provider_error && <p style={{ color: "var(--danger)" }}>{status.provider_error}</p>}
           <p className="muted">Браузер не получает секреты и DATABASE_URL.</p>
+        </section>
+        <section className="card">
+          <h2>Хранение истории</h2>
+          <p>{status.persistence_label}</p>
+          <p className="muted">Режим: {status.persistence_mode}</p>
+          <p className="muted">Надёжное хранение: {status.persistence_durable ? "да" : "нет, локальный JSON только для разработки"}</p>
+          {status.persistence_error && <p style={{ color: "var(--danger)" }}>{status.persistence_error}</p>}
         </section>
         <section className="card">
           <h2>Знания</h2>
