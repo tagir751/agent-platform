@@ -14,6 +14,7 @@ import { canAgentPublish } from "../../src/server/context/release-guard";
 process.env.TAGIR_KNOWLEDGE_MODE = "snapshot";
 process.env.TAGIR_PROVIDER = "mock";
 process.env.TAGIR_DATA_DIR = ".data-test";
+process.env.TAGIR_PERSISTENCE = "json";
 resetKnowledgeRepositoryCache();
 
 test("1. edu_proposal end-to-end context + validation", async () => {

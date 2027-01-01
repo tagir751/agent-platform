@@ -25,9 +25,16 @@ export function expandGraph(options: {
   relations: RelationRecord[];
   allowTwoHop: boolean;
   cap: number;
+  allowedIds?: Set<string>;
 }): { hops: GraphHop[]; edges: Array<{ from_id: string; to_id: string; relation_type: string; hop: number }>; capped: boolean } {
-  const byId = new Map(options.artifacts.map((item) => [item.id, item]));
-  const seedIds = new Set(options.seeds.map((item) => item.id));
+  const allowed = options.allowedIds;
+  const eligible = options.artifacts.filter((item) => {
+    if (item.approval_status === "superseded" || item.status === "superseded") return false;
+    if (allowed && !allowed.has(item.id)) return false;
+    return true;
+  });
+  const byId = new Map(eligible.map((item) => [item.id, item]));
+  const seedIds = new Set(options.seeds.filter((item) => byId.has(item.id)).map((item) => item.id));
   const artifactRelations = options.relations.filter(
     (rel) =>
       ALLOWED_EDGES.has(rel.relation_type) &&

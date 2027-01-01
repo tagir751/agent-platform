@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { jsonError } from "@/server/http";
 import { confirmContextAndGenerate } from "@/server/tasks/runner";
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -8,6 +9,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const run = await confirmContextAndGenerate(id, body.included_ids);
     return NextResponse.json({ run });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400 });
+    return jsonError(error, 400);
   }
 }

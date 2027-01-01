@@ -140,13 +140,19 @@ export type Database = {
           input_refs: NonNullable<Json>
           model_name: string | null
           output_refs: NonNullable<Json>
-          project_id: string
+          project_id: string | null
+          provider_label: string | null
+          provider_mode: string | null
+          recipe_id: string | null
           release_id: string | null
           started_at: string | null
           status: string
           task: string
           task_type: string | null
+          transcript_id: string | null
           updated_at: string
+          usage: NonNullable<Json>
+          workbench_payload: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -160,13 +166,19 @@ export type Database = {
           input_refs?: NonNullable<Json>
           model_name?: string | null
           output_refs?: NonNullable<Json>
-          project_id: string
+          project_id?: string | null
+          provider_label?: string | null
+          provider_mode?: string | null
+          recipe_id?: string | null
           release_id?: string | null
           started_at?: string | null
           status?: string
           task: string
           task_type?: string | null
+          transcript_id?: string | null
           updated_at?: string
+          usage?: NonNullable<Json>
+          workbench_payload?: NonNullable<Json>
         }
         Update: {
           agent_name?: string
@@ -179,13 +191,19 @@ export type Database = {
           input_refs?: NonNullable<Json>
           model_name?: string | null
           output_refs?: NonNullable<Json>
-          project_id?: string
+          project_id?: string | null
+          provider_label?: string | null
+          provider_mode?: string | null
+          recipe_id?: string | null
           release_id?: string | null
           started_at?: string | null
           status?: string
           task?: string
           task_type?: string | null
+          transcript_id?: string | null
           updated_at?: string
+          usage?: NonNullable<Json>
+          workbench_payload?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -200,6 +218,13 @@ export type Database = {
             columns: ["release_id"]
             isOneToOne: false
             referencedRelation: "methodology_releases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_runs_transcript_id_fkey"
+            columns: ["transcript_id"]
+            isOneToOne: false
+            referencedRelation: "transcripts"
             referencedColumns: ["id"]
           },
         ]
@@ -959,6 +984,191 @@ export type Database = {
           },
         ]
       }
+      transcript_analyses: {
+        Row: {
+          agent_run_id: string | null
+          analysis_mode: string
+          completion_tokens: number | null
+          context_payload: NonNullable<Json>
+          created_at: string
+          error_summary: string | null
+          id: string
+          latency_ms: number | null
+          model_name: string | null
+          output_markdown: string | null
+          output_structured: NonNullable<Json>
+          project_id: string | null
+          prompt_tokens: number | null
+          provider_label: string | null
+          provider_mode: string | null
+          recipe_id: string
+          status: string
+          total_tokens: number | null
+          transcript_id: string
+          updated_at: string
+          validation: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          agent_run_id?: string | null
+          analysis_mode?: string
+          completion_tokens?: number | null
+          context_payload?: NonNullable<Json>
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          latency_ms?: number | null
+          model_name?: string | null
+          output_markdown?: string | null
+          output_structured?: NonNullable<Json>
+          project_id?: string | null
+          prompt_tokens?: number | null
+          provider_label?: string | null
+          provider_mode?: string | null
+          recipe_id: string
+          status?: string
+          total_tokens?: number | null
+          transcript_id: string
+          updated_at?: string
+          validation?: NonNullable<Json>
+        }
+        Update: {
+          agent_run_id?: string | null
+          analysis_mode?: string
+          completion_tokens?: number | null
+          context_payload?: NonNullable<Json>
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          latency_ms?: number | null
+          model_name?: string | null
+          output_markdown?: string | null
+          output_structured?: NonNullable<Json>
+          project_id?: string | null
+          prompt_tokens?: number | null
+          provider_label?: string | null
+          provider_mode?: string | null
+          recipe_id?: string
+          status?: string
+          total_tokens?: number | null
+          transcript_id?: string
+          updated_at?: string
+          validation?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transcript_analyses_agent_run_id_fkey"
+            columns: ["agent_run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transcript_analyses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transcript_analyses_transcript_id_fkey"
+            columns: ["transcript_id"]
+            isOneToOne: false
+            referencedRelation: "transcripts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transcripts: {
+        Row: {
+          audio_duration_ms: number | null
+          audio_mime_type: string | null
+          audio_storage_bucket: string | null
+          audio_storage_path: string | null
+          content_hash: string | null
+          created_at: string
+          created_by_run_id: string | null
+          id: string
+          language: string | null
+          mime_type: string | null
+          notes: string | null
+          original_filename: string | null
+          project_id: string | null
+          source_kind: string
+          title: string
+          transcript_status: string
+          transcript_text: string
+          updated_at: string
+          workstream_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audio_duration_ms?: number | null
+          audio_mime_type?: string | null
+          audio_storage_bucket?: string | null
+          audio_storage_path?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by_run_id?: string | null
+          id?: string
+          language?: string | null
+          mime_type?: string | null
+          notes?: string | null
+          original_filename?: string | null
+          project_id?: string | null
+          source_kind?: string
+          title: string
+          transcript_status?: string
+          transcript_text: string
+          updated_at?: string
+          workstream_id?: string | null
+        }
+        Update: {
+          audio_duration_ms?: number | null
+          audio_mime_type?: string | null
+          audio_storage_bucket?: string | null
+          audio_storage_path?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by_run_id?: string | null
+          id?: string
+          language?: string | null
+          mime_type?: string | null
+          notes?: string | null
+          original_filename?: string | null
+          project_id?: string | null
+          source_kind?: string
+          title?: string
+          transcript_status?: string
+          transcript_text?: string
+          updated_at?: string
+          workstream_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transcripts_created_by_run_id_fkey"
+            columns: ["created_by_run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transcripts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transcripts_workstream_id_fkey"
+            columns: ["workstream_id"]
+            isOneToOne: false
+            referencedRelation: "workstreams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+
       workstreams: {
         Row: {
           created_at: string

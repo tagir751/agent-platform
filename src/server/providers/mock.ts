@@ -1,3 +1,4 @@
+import { extractTranscriptFromPrompt, TRANSCRIPT_ANALYSIS_SCHEMA } from "../analysis/schema";
 import type { ContextPacket, TaskType } from "../types";
 import type {
   GenerateStructuredResult,
@@ -13,7 +14,7 @@ const DISCLAIMER =
 function mockBody(taskType: TaskType, packet?: ContextPacket): string {
   const release = packet?.release.code ?? "TAGIR-METHODOLOGY v0.8";
   const ids = (packet?.items || []).map((item) => `- ${item.artifact_id} | ${item.level} | ${item.evidence_status} | ${item.title}`).join("\n");
-  if (taskType === "meeting_analysis") {
+  if (taskType === "meeting_analysis" || taskType === "transcript_analysis") {
     return [
       DISCLAIMER,
       "",
@@ -114,10 +115,22 @@ export class MockProvider implements ModelProvider {
       mode: "mock",
       model: "mock-template",
       disclaimer: DISCLAIMER,
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, latency_ms: 0 },
+      latency_ms: 0,
     };
   }
 
-  async generateStructured<T>(_input: GenerateTextInput & { schemaHint: string }): Promise<GenerateStructuredResult<T>> {
+  async generateStructured<T>(input: GenerateTextInput & { schemaHint: string }): Promise<GenerateStructuredResult<T>> {
+    if (this.taskType === "transcript_analysis" || input.schemaHint.includes("transcript_analysis")) {
+      return {
+        data: mockTranscriptAnalysis(input.prompt, this.packet) as T,
+        mode: "mock",
+        model: "mock-template",
+        disclaimer: DISCLAIMER,
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, latency_ms: 0 },
+        latency_ms: 0,
+      };
+    }
     const text = mockBody(this.taskType, this.packet);
     return {
       data: {
@@ -130,8 +143,68 @@ export class MockProvider implements ModelProvider {
       mode: "mock",
       model: "mock-template",
       disclaimer: DISCLAIMER,
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, latency_ms: 0 },
+      latency_ms: 0,
     };
   }
+}
+
+function mockTranscriptAnalysis(prompt: string, packet?: ContextPacket) {
+  const transcript = extractTranscriptFromPrompt(prompt);
+  const lines = transcript
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length >= 12 && !/нейтрализованный маркер/i.test(line))
+    .slice(0, 4);
+  const fallback = transcript.slice(0, 80) || "фрагмент записи отсутствует";
+  const fragments = lines.length ? lines : [fallback];
+  const first = fragments[0];
+  const speakerMatch = first.match(/^([^:]{2,40}):\s*(.+)$/);
+  const quote = speakerMatch ? speakerMatch[2].slice(0, 80) : first.slice(0, 80);
+  const links = (packet?.items || []).slice(0, 3).map((item) => ({
+    artifact_id: item.artifact_id,
+    principle: item.title,
+    why: `Документ ${item.level} помогает отделить наблюдение от интерпретации.`,
+  }));
+  return {
+    schema: TRANSCRIPT_ANALYSIS_SCHEMA,
+    language: "ru",
+    summary: `${DISCLAIMER} Разбор фиксирует только то, что есть в тексте записи.`,
+    observations: fragments.map((fragment) => ({
+      text: "Во фрагменте зафиксирована произнесённая реплика, а не вывод об организации.",
+      fragment,
+    })),
+    quotes: [
+      {
+        quote,
+        speaker: speakerMatch ? speakerMatch[1] : null,
+        fragment: first,
+      },
+    ],
+    interpretations: [
+      {
+        text: "Возможна ориентация на внешний сигнал современности. Это гипотеза, не факт.",
+        fragment: first,
+        status: "HYPOTHESIS",
+      },
+    ],
+    alternative_explanations: [
+      "Давление отчётности и запрос на понятный сигнал.",
+      "Реальная перегрузка участников рутиной.",
+    ],
+    contradictions: transcript.includes("30%")
+      ? ["Обещание роста оценок на 30% не имеет подтверждения в материалах. Это не факт."]
+      : ["Явного противоречия в коротком фрагменте может быть недостаточно для вывода."],
+    decisions: [],
+    next_actions: [{ task: "UNKNOWN", owner: "UNKNOWN", deadline: "UNKNOWN", fragment: null }],
+    methodology_links: links.length
+      ? links
+      : [{ artifact_id: packet?.items[0]?.artifact_id || "UNKNOWN", principle: "UNKNOWN", why: "Контекст пуст." }],
+    unknowns: [
+      "Не названы явные решения и сроки.",
+      "Неизвестны текущие процессы и позиции участников вне текста.",
+    ],
+  };
 }
 
 export const MOCK_DISCLAIMER = DISCLAIMER;

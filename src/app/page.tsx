@@ -70,7 +70,10 @@ export default function WorkbenchPage() {
               <span className="muted"> · {run.status}</span>
             </p>
           ))}
-          <Link className="btn" href="/tasks">Поставить задачу</Link>
+          <div className="row">
+            <Link className="btn" href="/transcripts">Разобрать запись</Link>
+            <Link className="btn secondary" href="/tasks">Поставить задачу</Link>
+          </div>
         </section>
       </div>
     </div>

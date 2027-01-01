@@ -18,7 +18,7 @@ function parseArgs(argv: string[]) {
 
 const args = parseArgs(process.argv);
 if (!args.task) {
-  console.error("Usage: npm run context:build -- --task <text> --type <edu_proposal|meeting_analysis|research|document_synthesis> [--release <code>] [--preview-mode]");
+  console.error("Usage: npm run context:build -- --task <text> --type <edu_proposal|meeting_analysis|research|document_synthesis|transcript_analysis> [--release <code>] [--preview-mode]");
   process.exit(1);
 }
 

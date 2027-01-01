@@ -1,7 +1,8 @@
 import { getKnowledgeRepository } from "../knowledge";
 import { getRecipe } from "../recipes/loader";
 import { expandGraph } from "../retrieval/graph";
-import { scoreArtifact, selectByLevel } from "../retrieval/search";
+import { isSuperseded, scoreArtifactAcrossSegments, selectByLevel } from "../retrieval/search";
+import { retrievalCorpus } from "../retrieval/segments";
 import type {
   ArtifactRecord,
   ContextItem,
@@ -22,6 +23,7 @@ export interface BuildContextInput {
   preview_mode?: boolean;
   retrieval_mode?: RetrievalMode | null;
   included_ids?: string[] | null;
+  retrieval_text?: string | null;
 }
 
 function approxTokens(chars: number): number {
@@ -86,9 +88,11 @@ export async function buildContext(input: BuildContextInput): Promise<ContextPac
   const mode: RetrievalMode =
     input.retrieval_mode || recipe.retrieval_modes[0] || "graph_augmented";
 
-  const artifacts = await repo.listArtifacts({ include_content: true });
+  const artifacts = (await repo.listArtifacts({ include_content: true })).filter((item) => !isSuperseded(item));
   const relations = await repo.listRelations();
-  const selected = selectByLevel(artifacts, allowedRelease, input.task, recipe.task_type, mode);
+  const corpus = retrievalCorpus(input.task, input.retrieval_text);
+  const selected = selectByLevel(artifacts, allowedRelease, corpus, recipe.task_type, mode);
+  const releaseIds = new Set(allowedRelease.items.map((item) => item.artifact_id));
 
   const budgetChars = recipe.context_budget_chars;
   const graph =
@@ -100,17 +104,18 @@ export async function buildContext(input: BuildContextInput): Promise<ContextPac
           relations,
           allowTwoHop: mode === "graph_augmented" || mode === "global_synthesis",
           cap: 8,
+          allowedIds: releaseIds,
         });
 
   const toc: ContextItem[] = [];
   for (const artifact of selected) {
-    const score = scoreArtifact(artifact, input.task, recipe.task_type);
+    const scored = scoreArtifactAcrossSegments(artifact, corpus, recipe.task_type);
     toc.push(
       toItem(
         artifact,
         artifact.level === "L1_core"
           ? "L1 ядро всегда входит в контекст выбранной редакции."
-          : `Отобран на стадии TOC по релевантности задаче (score=${score.toFixed(1)}) и уровню ${artifact.level}.`,
+          : `Отобран на стадии TOC по релевантности полному тексту записи (score=${scored.score.toFixed(1)}, сегмент ${scored.segment}) и уровню ${artifact.level}. Источник: ${sourceLabel(artifact)}.`,
         mode,
         0,
         [],
@@ -121,7 +126,7 @@ export async function buildContext(input: BuildContextInput): Promise<ContextPac
     toc.push(
       toItem(
         hop.artifact,
-        `Добавлен графовым обходом ${hop.hop}-hop по связи ${hop.relation_type} от ${hop.from_id}.`,
+        `Добавлен графовым обходом ${hop.hop}-hop по связи ${hop.relation_type} от ${hop.from_id}. Документ входит в редакцию ${allowedRelease.code}. Источник: ${sourceLabel(hop.artifact)}.`,
         mode,
         hop.hop,
         hop.path,
@@ -225,7 +230,10 @@ export function formatContextMarkdown(packet: ContextPacket): string {
     lines.push(`### [${item.level} | ${item.evidence_status}] ${item.title}`);
     lines.push(`- ID: ${item.artifact_id}`);
     lines.push(`- Почему включён: ${item.why_included}`);
+    lines.push(`- Уровень: ${item.level}`);
+    lines.push(`- Доказательный статус: ${item.evidence_status}`);
     lines.push(`- Источник: ${item.source}`);
+    lines.push(`- Hash: ${item.content_hash || "UNKNOWN"}`);
     lines.push("");
     lines.push(item.excerpt || item.summary);
     lines.push("");

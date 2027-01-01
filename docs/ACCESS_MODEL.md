@@ -6,7 +6,7 @@
 
 Схема `pavel` — **приватная база знаний, методологии и исполнения агентов**. Она **не открыта** в публичном Data API (PostgREST) и недоступна клиентским ролям.
 
-| Роль | `USAGE` на схему `pavel` | Права на таблицы (14) | Права на функции (5) | Обход RLS | Назначение |
+| Роль | `USAGE` на схему `pavel` | Права на таблицы (16 сейчас, 18 после `0008`) | Права на функции (5) | Обход RLS | Назначение |
 |---|---|---|---|---|---|
 | `anon` | Нет | Нет | Нет | Нет | Заблокировано полностью |
 | `authenticated` | Нет | Нет | Нет | Нет | Заблокировано полностью |
@@ -15,7 +15,7 @@
 | `postgres` | Да (`CREATE`) | Владелец | Владелец | Да (`BYPASSRLS`) | Миграции и администрирование |
 
 ### Инварианты безопасности
-1. **RLS включён на всех 14 таблицах схемы `pavel`** без разрешающих политик (default-deny). Замечание Supabase Security Advisor `rls_enabled_no_policy` (14 INFO) — ожидаемое и корректное состояние закрытой схемы.
+1. **RLS включён на всех таблицах схемы `pavel`** без разрешающих политик (default-deny). Сейчас в live-базе 16 таблиц; миграция `0008` добавляет `transcripts` и `transcript_analyses` с тем же default-deny. Замечание Supabase Security Advisor `rls_enabled_no_policy` — ожидаемое и корректное состояние закрытой схемы.
 2. **`service_role` и секретные ключи никогда не используются в публичном клиентском коде** (браузер, мобильные приложения, `NEXT_PUBLIC_*`, публичные репозитории).
 3. **Все 5 функций схемы `pavel`** (`set_updated_at`, `entity_exists`, `validate_relation_endpoints`, `prevent_delete_referenced_by_relations`, `prevent_activity_log_mutation`) работают как `SECURITY INVOKER` с `SET search_path = ''` и явной квалификацией объектов (`pavel.`, `pg_catalog.`). `EXECUTE` отозван у `PUBLIC` и выдан только `service_role`.
 4. **Аудит неизменяем**: `pavel.activity_log` защищён append-only триггером (запрет `UPDATE` и `DELETE`) и внешним ключом `ON DELETE RESTRICT` на `pavel.projects`.

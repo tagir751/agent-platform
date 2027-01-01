@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
-    "start": "next start --hostname 0.0.0.0 --port 3000",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/overnight/*.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/overnight/*.test.ts tests/transcript/*.test.ts",
+    "verify:live": "tsx scripts/verify_live_transcript.ts",
+    "verify:live:e2e": "tsx scripts/verify_live_transcript.ts --e2e",
     "context:build": "tsx src/server/cli/context.ts"
   },
   "engines": {

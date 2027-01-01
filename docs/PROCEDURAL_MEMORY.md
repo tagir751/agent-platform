@@ -10,6 +10,7 @@
 | `recipes/meeting_analysis/recipe.md` | разбор встречи | draft |
 | `recipes/research/recipe.md` | исследование | draft |
 | `recipes/document_synthesis/recipe.md` | синтез документов | draft |
+| `recipes/transcript_analysis/recipe.md` | разбор готового транскрипта | draft |
 
 Каждый рецепт содержит `recipe_id`, версию, статус, уровни, режимы извлечения, бюджет, процедуру, контракт результата, проверки, исключения и тестовые сценарии.
 
