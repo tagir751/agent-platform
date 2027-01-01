@@ -308,3 +308,29 @@ export async function saveAnalysis(record: TranscriptAnalysisRecord): Promise<Tr
     throw error;
   }
 }
+
+export async function deleteAnalysisById(id: string): Promise<void> {
+  if (resolvePersistenceMode() === "json") {
+    writeJson(
+      analysesPath(),
+      readJson<TranscriptAnalysisRecord>(analysesPath()).filter((item) => item.id !== id),
+    );
+    return;
+  }
+  await getPool().query(`delete from pavel.transcript_analyses where id = $1`, [id]);
+}
+
+export async function deleteTranscriptById(id: string): Promise<void> {
+  if (resolvePersistenceMode() === "json") {
+    writeJson(
+      transcriptsPath(),
+      readJson<TranscriptRecord>(transcriptsPath()).filter((item) => item.id !== id),
+    );
+    writeJson(
+      analysesPath(),
+      readJson<TranscriptAnalysisRecord>(analysesPath()).filter((item) => item.transcript_id !== id),
+    );
+    return;
+  }
+  await getPool().query(`delete from pavel.transcripts where id = $1`, [id]);
+}

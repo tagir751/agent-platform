@@ -154,7 +154,7 @@ function mockTranscriptAnalysis(prompt: string, packet?: ContextPacket) {
   const lines = transcript
     .split(/\n+/)
     .map((line) => line.trim())
-    .filter((line) => line.length >= 12)
+    .filter((line) => line.length >= 12 && !/нейтрализованный маркер/i.test(line))
     .slice(0, 4);
   const fallback = transcript.slice(0, 80) || "фрагмент записи отсутствует";
   const fragments = lines.length ? lines : [fallback];

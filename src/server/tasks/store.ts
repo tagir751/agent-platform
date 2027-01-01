@@ -187,3 +187,11 @@ export async function saveRun(run: TaskRun): Promise<TaskRun> {
   writeJsonRuns(all);
   return run;
 }
+
+export async function deleteRunById(id: string): Promise<void> {
+  if (resolvePersistenceMode() === "postgres") {
+    await getPool().query(`delete from pavel.agent_runs where id = $1`, [id]);
+    return;
+  }
+  writeJsonRuns(readJsonRuns().filter((item) => item.id !== id));
+}

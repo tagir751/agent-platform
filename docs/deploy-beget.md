@@ -57,6 +57,7 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_MODEL=deepseek-flash
 WORKBENCH_PASSWORD=...
 WORKBENCH_SESSION_SECRET=...
+TRUST_PROXY=true
 TAGIR_DATA_DIR=/var/lib/tagir-workbench
 PORT=3000
 ```
@@ -115,6 +116,8 @@ pm2 startup
 `/etc/nginx/sites-available/tagir-workbench`:
 
 ```nginx
+limit_req_zone $binary_remote_addr zone=workbench_login:10m rate=5r/m;
+
 server {
   listen 80;
   server_name example.beget.tech;
@@ -123,13 +126,26 @@ server {
     proxy_pass http://127.0.0.1:3000;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
   }
+
+  location = /api/auth/login {
+    limit_req zone=workbench_login burst=5 nodelay;
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
 }
 ```
+
+Nginx перезаписывает `X-Real-IP` и `X-Forwarded-For` адресом `$remote_addr`, поэтому клиент не может подставить чужой IP. На сервере задайте `TRUST_PROXY=true`, иначе приложение игнорирует эти заголовки. `limit_req` на `/api/auth/login` продолжает ограничивать попытки даже после перезапуска Node.js.
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/tagir-workbench /etc/nginx/sites-enabled/
@@ -148,7 +164,8 @@ sudo certbot --nginx -d example.beget.tech
 4. После «Собрать контекст» открывается инспектор. Генерация начинается только после подтверждения.
 5. История запусков читается после перезапуска сервиса: она лежит в `pavel.agent_runs`, не в локальном JSON.
 6. Вход закрыт паролем. `/api/health` не показывает строку подключения.
-7. Живой контур после ключей: `npm run verify:live`.
+7. Дымовая проверка: `npm run verify:live`. Она смотрит только `/api/health`, отсутствие утечки строки подключения и вход. Это не end-to-end тест.
+8. Полная живая проверка — только явно: `npm run verify:live -- --e2e`. Она проверяет таблицы `0008`, отправляет синтетический транскрипт `[VERIFY_LIVE_TEST]`, вызывает DeepSeek и читает записи из `pavel.transcripts`, `pavel.transcript_analyses` и `pavel.agent_runs`. По умолчанию удаляет только ID этой проверки. `--keep` оставляет их. `activity_log` не трогается.
 
 ## 8. Обновление
 

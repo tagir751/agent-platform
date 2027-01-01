@@ -86,3 +86,22 @@ export function loginRateLimit(ip: string): { ok: boolean; retryAfterSec?: numbe
 export function resetLoginRateLimitForTests(): void {
   attempts.clear();
 }
+
+export function trustProxyEnabled(): boolean {
+  const value = (process.env.TRUST_PROXY || "").toLowerCase();
+  return value === "true" || value === "1" || value === "yes";
+}
+
+export function clientIpFromHeaders(headers: Headers, fallback = "direct"): string {
+  if (!trustProxyEnabled()) {
+    return fallback;
+  }
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const hops = forwarded.split(",").map((item) => item.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return fallback;
+}

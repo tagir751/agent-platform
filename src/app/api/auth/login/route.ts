@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   authConfigured,
+  clientIpFromHeaders,
   createSessionCookieValue,
   loginRateLimit,
   passwordMatches,
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (!authConfigured()) {
     return NextResponse.json({ error: "Авторизация не настроена на сервере." }, { status: 503 });
   }
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = clientIpFromHeaders(request.headers);
   const limit = loginRateLimit(ip);
   if (!limit.ok) {
     return NextResponse.json(
