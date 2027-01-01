@@ -176,7 +176,7 @@ sudo certbot --nginx -d example.beget.tech
 6. Вход закрыт паролем. `/api/health` не показывает строку подключения.
 6a. Node слушает только `127.0.0.1:3000`. Проверьте: `ss -lntp | grep 3000` показывает localhost, а `curl http://<внешний-IP>:3000/api/health` снаружи не проходит.
 7. Дымовая проверка: `npm run verify:live`. Она смотрит только `/api/health`, отсутствие утечки строки подключения и вход. Это не end-to-end тест.
-8. Полная живая проверка — только явно: `npm run verify:live -- --e2e`. Она проверяет таблицы `0008`, отправляет синтетический транскрипт `[VERIFY_LIVE_TEST]`, вызывает DeepSeek и читает записи из `pavel.transcripts`, `pavel.transcript_analyses` и `pavel.agent_runs`. По умолчанию удаляет только ID этой проверки. `--keep` оставляет их. `activity_log` не трогается.
+8. Полная живая проверка — только явно: `npm run verify:live -- --e2e`. Она проверяет таблицы `0008`, отправляет синтетический транскрипт `[VERIFY_LIVE_TEST]`, вызывает DeepSeek и читает записи из `pavel.transcripts`, `pavel.transcript_analyses` и `pavel.agent_runs`. По умолчанию удаляет синтетический транскрипт и разбор. Связанный `agent_run` остаётся audit tombstone: из него стираются текст, контекст, выход и ссылка на транскрипт. Удалять этот run нельзя: успешный запуск пишет `activity_log` с `agent_run_id`, а журнал append-only. `--keep` оставляет синтетические записи. `activity_log` не изменяется. `pool.end()` выполняется даже при ошибке очистки.
 
 ## 8. Обновление
 
