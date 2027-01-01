@@ -200,17 +200,14 @@ export function validateTranscriptAnalysis(
       errors.push("Следующее действие не связано с фрагментом транскрипта.");
       continue;
     }
-    if (!isUnknownValue(task) && !groundedIn(fragment, task) && !groundedIn(transcript, task)) {
-      errors.push(`Задача следующего действия не подтверждается транскриптом: ${task.slice(0, 80)}`);
+    if (!isUnknownValue(task) && !groundedIn(fragment, task)) {
+      errors.push(`Задача следующего действия не подтверждается локальным фрагментом: ${task.slice(0, 80)}`);
       continue;
     }
     parsedActions.push({
       task: isUnknownValue(task) ? "UNKNOWN" : task,
-      owner: !isUnknownValue(owner) && (groundedIn(fragment, owner) || groundedIn(transcript, owner)) ? owner : "UNKNOWN",
-      deadline:
-        !isUnknownValue(deadline) && (groundedIn(fragment, deadline) || groundedIn(transcript, deadline))
-          ? deadline
-          : "UNKNOWN",
+      owner: !isUnknownValue(owner) && groundedIn(fragment, owner) ? owner : "UNKNOWN",
+      deadline: !isUnknownValue(deadline) && groundedIn(fragment, deadline) ? deadline : "UNKNOWN",
       fragment,
     });
   }

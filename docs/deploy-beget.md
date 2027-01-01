@@ -82,6 +82,7 @@ Group=www-data
 WorkingDirectory=/opt/tagir-workbench
 EnvironmentFile=/etc/tagir-workbench.env
 ExecStart=/usr/bin/npm run start
+# npm run start слушает только 127.0.0.1:3000. Не открывайте этот порт наружу.
 Restart=always
 RestartSec=5
 
@@ -105,6 +106,7 @@ PM2 допустим как замена systemd:
 ```bash
 sudo npm install -g pm2
 pm2 start npm --name tagir-workbench -- start
+# start привязан к 127.0.0.1, внешний доступ к 3000 должен быть закрыт.
 pm2 save
 pm2 startup
 ```
@@ -147,6 +149,14 @@ server {
 
 Nginx перезаписывает `X-Real-IP` и `X-Forwarded-For` адресом `$remote_addr`, поэтому клиент не может подставить чужой IP. На сервере задайте `TRUST_PROXY=true`, иначе приложение игнорирует эти заголовки. `limit_req` на `/api/auth/login` продолжает ограничивать попытки даже после перезапуска Node.js.
 
+Production `npm run start` слушает только `127.0.0.1:3000`. Прямой внешний запрос к порту 3000 обошёл бы Nginx и мог бы подставить свой `X-Real-IP`. Если по какой-то причине процесс всё же слушает `0.0.0.0`, закройте порт 3000 firewall-ом:
+
+```bash
+sudo ufw deny 3000/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+```
+
 ```bash
 sudo ln -s /etc/nginx/sites-available/tagir-workbench /etc/nginx/sites-enabled/
 sudo nginx -t
@@ -164,6 +174,7 @@ sudo certbot --nginx -d example.beget.tech
 4. После «Собрать контекст» открывается инспектор. Генерация начинается только после подтверждения.
 5. История запусков читается после перезапуска сервиса: она лежит в `pavel.agent_runs`, не в локальном JSON.
 6. Вход закрыт паролем. `/api/health` не показывает строку подключения.
+6a. Node слушает только `127.0.0.1:3000`. Проверьте: `ss -lntp | grep 3000` показывает localhost, а `curl http://<внешний-IP>:3000/api/health` снаружи не проходит.
 7. Дымовая проверка: `npm run verify:live`. Она смотрит только `/api/health`, отсутствие утечки строки подключения и вход. Это не end-to-end тест.
 8. Полная живая проверка — только явно: `npm run verify:live -- --e2e`. Она проверяет таблицы `0008`, отправляет синтетический транскрипт `[VERIFY_LIVE_TEST]`, вызывает DeepSeek и читает записи из `pavel.transcripts`, `pavel.transcript_analyses` и `pavel.agent_runs`. По умолчанию удаляет только ID этой проверки. `--keep` оставляет их. `activity_log` не трогается.
 
